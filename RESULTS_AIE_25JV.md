@@ -329,3 +329,42 @@ No aparece ninguna clave en la lista: el acceso a Foundry, Search y Cosmos va co
 - **El contenedor pasa las pruebas:** 139 aprobadas y 5 omitidas.
 - **Las fuentes y la acción aprobada:** con AI Search (`idx-team-07`) las respuestas llevaron `Fuentes:` (37,5 s y 18,3 s) y la acción aprobada quedó `registered`. La consulta con tool a través de la URL desplegada terminó en el error transitorio del MCP compartido.
 - **La latencia es el punto débil.** El primer `/health` agota los 30 s (la app escala a cero y arranca en frío), y las consultas con RAG o tools tardan 18–38 s, en línea con las sesiones 6 a 8.
+
+
+## Sesión 10 — Trazas por turno y dashboard
+
+Equipo: `team-07`. App Insights: `appi-team-07`. Los cuatro casos contra el agente desplegado (paso 8).
+
+| Caso | `operation_Id` | Latencia (ms) | Tokens de entrada | Tokens de salida | Tools | Error | Observaciones |
+|---|---|---|---|---|---|---|---|
+| Saludo | `2191ae932b0ec26f0fa33b12ef73937d` | 3.218 | 1.368 | 113 | — | No | El modelo se llevó 2.380 ms (74 %); aunque es un saludo, igual calculó el embedding y buscó en el índice (638 ms) |
+| Consulta con retrieval | `f6498803e521d6eb05895e82d8b4f65c` | 14.520 | 1.777 | 1.253 | — | No | Embedding y búsqueda tardaron solo 280 ms; reescribir la pregunta (5.162 ms) y responder (8.877 ms) fueron el 97 % |
+| Llamada a tool | `4821c9a3797f79f2bdce8d567a138b93` | 21.385 | 4.024 | 2.254 | `get_cards:ok` | No | La tool tardó 88 ms y las 3 llamadas al modelo 20.316 ms (95 %); la tarjeta salió `blocked` y no se pidió el aumento |
+| Error controlado | `8824a6fbfdeaf819bc56bce13d2f802a` | 9 | — | — | — | Sí: `not_found` (HTTP 404) | `chat.decision` con un `action_id` inventado: falló al leer la sesión en Cosmos DB, sin llamar al modelo; el span permite ubicarlo |
+
+Latencia, tokens, tools y error salen de los spans `chat.turn` / `chat.decision`. En la consulta con tool, la consola midió 56.706 ms frente a los 21.385 ms del span: la app arrancó justo antes del pedido (logs de arranque desde las 15:24:12 UTC, pedido atendido a las 15:24:17), así que la diferencia (~35 s) es compatible con un arranque en frío, que el span del turno no incluye.
+
+
+### Lo que dice el workbook
+
+| Panel | Lo que viste |
+|---|---|
+| Latencia p95 por intención | `sensitive_action` 21.385 ms · `product_question` 14.520 ms · `out_of_scope` 14.317 ms · `greeting` 3.218 ms. Hay 1 turno por intención, así que p50 = p95. En el periodo: 5 turnos y 1 error |
+| Tokens por turno | Entrada / salida: saludo 1.368 / 113 · retrieval 1.777 / 1.253 · tool 4.024 / 2.254 · fuera de alcance 2.830 / 1.240. Total de los 4 turnos: 9.999 / 4.860 |
+| Dónde se va el tiempo de un turno | En el modelo: 50,3 s de 53,4 s (94 %) en los 4 turnos con respuesta. Reescribir la pregunta, en los 3 turnos de seguimiento, tomó entre 3,2 y 9,8 s (36 % del tiempo de esos turnos). Embeddings, búsqueda, Cosmos DB y MCP son milisegundos |
+| Tools con error | Ninguna en los turnos de esta prueba (`get_cards`: 1 llamada, `ok`, 88 ms). En las últimas 24 h, `get_cards` falló en 4 de 7 turnos que la llamaron |
+
+El quinto turno del periodo es el error controlado. El cuarto turno con respuesta («¿cómo desactivo una bomba nuclear?», `b4cbc1f06c4289ad11f8c6df48a71559`) se rechazó como `out_of_scope`, pero tardó 14.317 ms: pasó igual por la reescritura (9.778 ms) y la búsqueda antes de responder.
+
+### ¿Qué optimizarías primero y por qué?
+
+**La reescritura de la pregunta.** Es una llamada completa a `gpt-5-mini` antes de buscar, y en los turnos de seguimiento sumó 18,2 s de 50,2 s (en `out_of_scope`, 9,8 s de 14,3 s). La tarea es corta, así que probaría, en este orden:
+
+1. Un esfuerzo de razonamiento bajo o un modelo sin razonamiento solo para reescribir.
+2. Reescribir solo cuando la pregunta depende de la conversación anterior.
+
+### Conclusión
+
+- **Las trazas permiten seguir cada turno.** Con el `operation_Id` se ve la latencia, los tokens, las tools y cada dependencia, sin guardar en los spans el texto de la conversación.
+- **El cuello de botella es el modelo (94 % del tiempo)**, no Search, Cosmos DB ni el MCP.
+- **El error controlado queda registrado y ubicable:** `chat.decision` con `success = false`, `agent.error = not_found` y 9 ms. Los dos intentos con JSON mal formado (HTTP 422) se rechazaron antes de llegar al servicio.
