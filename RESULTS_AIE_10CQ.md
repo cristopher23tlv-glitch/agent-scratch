@@ -229,3 +229,40 @@ La imagen configura `DOMAIN`, `FOUNDRY_AUTH_PROVIDER`, `KNOWLEDGE_BASE` y `AGENT
 ### Conclusión
 
 Las pruebas confirman que el agente local usó Cosmos DB `workshop/team-07`: una acción sensible sobrevivió al reinicio de `uvicorn` y, al aprobarla, quedó `registered`. La búsqueda en AI Search (`idx-team-07`) devolvió respuestas con fuentes. En Azure, la Container App respondió `/health`, la acción aprobada se registró y la revisión consultada estaba `Healthy`. El contenedor superó las pruebas locales con 139 aprobadas y 5 omitidas. La configuración de Application Insights usa una referencia segura a un secret. No se creó ningún commit, push ni pull.
+
+## Sesión 10 — Trazas por turno y dashboard
+
+Equipo: `team-07`. App Insights: `appi-team-07`. Pruebas contra el agente desplegado.
+
+| Caso | `operation_Id` | Latencia observada (ms) | Tokens de entrada | Tokens de salida | Tools | Error | Observaciones |
+|---|---|---:|---:|---:|---|---|---|
+| Saludo (`hola`) | `a9f007c813efb832d6380061ee70e86f` | 4,196 | 1,368 | 106 | — | — | Turno sencillo, sin tools. |
+| Consulta con retrieval (requisitos para aumentar la línea) | `4be2a21ca4881b6729eced5885fb5a3e` | 11,384 | 1,751 | 1,051 | — | — | Respondió con dos fuentes de `credit-line-increase.md`. |
+| Llamada a tool (consulta de línea de `CUS-1001`) | `fe45b12a5ba8cf5810bfe7cd53580973` | 61,919 | 3,476 | 2,301 | `get_cards:error` | Servicio del banco no respondió | La dependencia `tool get_cards` falló en 42,829 ms. El agente no pudo verificar la tarjeta ni la línea, pero preguntó si debía proceder cuando el sistema estuviera disponible. |
+| Error controlado (`chat.decision`) | `6379267f1b670ddb02149654cb82f392` | 142 | — | — | — | `not_found` | `az rest` respondió 404: no había una acción pendiente `call-inventada` en esa sesión. La fila `chat.decision` aparece con `success=False`. |
+
+Los `operation_Id` y las duraciones son de la consulta de App Insights. Los tokens de entrada/salida de los turnos de chat se tomaron de `dev/chat.py`; la decisión controlada no hizo una llamada al modelo y no tiene tokens. Los tiempos completos de consola fueron 4,749 ms, 12,089 ms y 62,559 ms respectivamente; pueden diferir de la duración del span.
+
+### Lo que dice el workbook
+
+Capturas del workbook con el periodo **Últimas 4 horas**:
+
+| Panel | Resultado observado |
+|---|---|
+| Turnos y errores | 5 turnos y 0 errores de turno. |
+| Latencia por intención | `sensitive_action`: 5 turnos, p50 35,965 ms y p95 61,919 ms; `product_question`: 1 turno, p50/p95 11,384 ms; `greeting`: 1 turno, p50/p95 4,196 ms. |
+| Tokens por turno | 10 turnos; entrada total 30.6 m, salida total 16.4 m, `tokens_por_turno` 9.41 m y `llm_por_turno` 4.2, tal como los muestra el workbook. |
+| Tools del MCP | `request_credit_line_increase`: `pending_approval`, 3 llamadas, p95 3 ms; `get_cards`: `ok`, 1 llamada, p95 212 ms; `get_credit_line`: `ok`, 1 llamada, p95 87 ms; `request_credit_line_increase`: `ok`, 1 llamada, p95 77 ms; `get_cards`: `error`, 1 llamada, p95 42,829 ms. |
+| Turnos con error | El panel indica “Sin datos en el periodo”. Aunque el panel de tools sí registra una llamada `get_cards` con estado `error`, el contador de errores de turno muestra 0. |
+| Dónde se va el tiempo de un turno | Foundry - chat: 21 llamadas, 160,451 ms total, p95 14,150 ms; MCP: 15 llamadas, 75,857 ms total, p95 31,842 ms; Cosmos DB: 89 llamadas, 13,019 ms total, p95 495 ms; Foundry - embeddings: 7 llamadas, 7,126 ms total, p95 2,548 ms; AI Search: 7 llamadas, 2,175 ms total, p95 642 ms; otro: 10 llamadas, 1,878 ms total, p95 899 ms. |
+
+Los contadores de tokens y llamadas son los agregados que aparecen en la captura y cubren el periodo seleccionado; no son los valores de un turno individual de la tabla anterior.
+Las capturas muestran totales distintos entre paneles (5 turnos, 7 en la tabla de latencia por intención y 10 en tokens); los registro tal como aparecen, sin asumir que representan el mismo conjunto de turnos.
+
+### ¿Qué optimizarías primero y por qué?
+
+Optimizaría primero el MCP: su p95 es 31,842 ms y el `get_cards` fallido llegó a 42,829 ms, coincidiendo con el turno de 62,559 ms observado en consola. También ajustaría la respuesta ante un fallo de consulta: sin poder verificar la tarjeta, el agente no debería pedir confirmación para proceder más tarde.
+
+### Conclusión
+
+El agente desplegado respondió al saludo y a una consulta con retrieval, citando fuentes en esta última. El workbook muestra 5 turnos y ningún error de turno, aunque registra una falla de tool `get_cards`; la latencia p95 más alta por servicio es la del MCP. En la consulta de datos, `get_cards` falló y el turno tuvo una latencia alta; el agente informó que no podía verificar los datos. La decisión inventada devolvió el 404 esperado y su traza `chat.decision` fallida quedó identificada; con los `operation_Id` registrados, el paso 8 queda documentado.
