@@ -415,3 +415,58 @@ en `resolve`, no en el framework.
 - **Pendiente de mejorar:** la latencia. Hasta el primer texto pasaron entre 15 y 51 s (50,7 s en el turno 1 de
   `agent_framework`, con 4 llamadas al modelo), y la decisión del asesor tarda entre 7 y 9 s más en responderle al cliente.
   Además, los reintentos solo los vi en tests: falta probarlos contra un MCP que de verdad se caiga.
+
+## Sesión 9 — Despliegue en Azure
+
+Equipo: `team-07`. Dominio: `cards`.
+
+| Comprobación | Resultado |
+|---|---|
+| Tests en el contenedor (paso 3) | `docker run --rm agent:test`: 146 passed y 5 skipped. La guía dice 139, pero `equipo-07` ya trae los tests de la sesión 10 |
+| Acción pendiente después de reiniciar (paso 2, Cosmos DB) | Un proceso dejó pendiente `request_credit_line_increase` (`call-3622380d`, CRD-2001, 4000) y la consulta al contenedor `team-07` mostró el `pending` guardado. Otro proceso nuevo lo leyó del store y lo resolvió. **Rechacé** (no aprobé) para no registrar otra solicitud en el MCP compartido: dio `rejected`, no se llamó al MCP y el `pending` quedó en `None` |
+| Imagen desplegada | `team-07/agent:0e0e2bc96ce797febfd1db6b064c0cc81284b48e`, del push a `main` del capitán |
+| Revisión activa y duración del job `deploy` | `ca-agent-chat-07--0000003`, activa. El job `deploy` tardó 2 min 27 s (07:24:41 a 07:27:08) y `test` 43 s, ambos en verde. `maxReplicas` es 1 y `minReplicas` no está fijado: la app baja a cero réplicas cuando no la usan |
+| `/health` del agente desplegado | `Agente en https://ca-agent-chat-07.<...>.azurecontainerapps.io: ok` |
+| Respuesta con `Fuentes:` contra Azure (y su tiempo en ms) | «¿Cuánto cuesta la membresía anual de la Tarjeta Platinum?»: S/ 480, exonerada con S/ 25 000 de consumo anual. Fuentes: `platinum-card-sheet.html` y `cards-comparison.csv`. 5175 ms en total (primer texto a los 5042 ms), 1688 tokens de entrada y 444 de salida |
+| Acción aprobada contra Azure, con su `resultado:` | Pedí subir la línea de CRD-2001 a 4000. El agente consultó `get_cards` y `get_credit_line`, y `request_credit_line_increase` quedó **NO SE EJECUTA, pendiente de aprobación** (`call-71edb9d7`). Respondí `s` y salió `resultado: {"id": "CLI-9001", "card_id": "CRD-2001", "requested_limit": 4000.0, "status": "registered"}`. El turno tardó 30 973 ms, con 6405 tokens de entrada y 3844 de salida |
+
+Una pregunta fuera del corpus («¿Qué cobra el banco por la reposición de una tarjeta de crédito?») respondió que los
+documentos no traen esa tarifa, sin inventarla y sin `Fuentes:`.
+
+### Qué pone Azure y qué pone la imagen
+
+Leí los nombres de las variables de la Container App con `az containerapp show`. Son 13, y no copio sus valores:
+`APPLICATIONINSIGHTS_CONNECTION_STRING`, `AZURE_CLIENT_ID`, `AZURE_OPENAI_ENDPOINT`, `COSMOS_CONTAINER`,
+`COSMOS_DATABASE`, `COSMOS_ENDPOINT`, `FOUNDRY_PROJECT_ENDPOINT`, `KEY_VAULT_URI`, `MCP_SCOPE`, `MCP_URL`,
+`SEARCH_ENDPOINT`, `SEARCH_INDEX` y `TEAM_ID`. Ninguna se llama como una api key ni como una contraseña. La imagen fija
+`DOMAIN`, `FOUNDRY_AUTH_PROVIDER=entra_id`, `KNOWLEDGE_BASE=azure_search` y `AGENT_RUNTIME=agent_framework`, y su `CMD`
+copia `AZURE_OPENAI_ENDPOINT` a `FOUNDRY_ENDPOINT`. Con la imagen `runtime` sin esas variables (paso 4), el contenedor
+imprime `Foundry auth provider: entra_id` y se detiene con `KNOWLEDGE_BASE=azure_search requiere SEARCH_ENDPOINT y
+SEARCH_INDEX`: falla pronto en vez de arrancar sin base de conocimiento.
+
+El log de la revisión muestra las líneas esperadas: `Foundry auth provider: entra_id`, `Knowledge base: azure_search ·
+(índice idx-team-07) · 29 chunks`, `Conversation store: Cosmos DB workshop/team-07`, `MCP: ... · 3 tools: get_cards,
+get_credit_line, request_credit_line_increase` y `Agent runtime: agent_framework`.
+
+### Problemas que encontré y cómo los resolví
+
+- **Docker cerrado.** Al principio el daemon no respondía. Abrí Docker Desktop y repetí los pasos 3 y 4.
+- **No tenía los valores de Cosmos DB a mano.** Los leí de las variables de la Container App (`COSMOS_ENDPOINT`,
+  `COSMOS_DATABASE`, `COSMOS_CONTAINER`) y los puse en mi `.env`, que no se versiona.
+- **`uvicorn` no se pudo levantar** en mi entorno. Para la prueba de Cosmos DB usé dos procesos de Python con el mismo
+  `build_chat_service` que usa la API: uno dejó la acción pendiente y otro, nuevo, la resolvió. Es el mismo reinicio
+  que pide la guía, sin pasar por HTTP.
+- **El chat no conectaba con Azure:** `CERTIFICATE_VERIFY_FAILED: self-signed certificate in certificate chain`. Con
+  `curl` la misma URL respondía 401, así que el agente estaba bien: Python usaba otro bundle de certificados. Lo
+  resolví con `SSL_CERT_FILE=/etc/ssl/cert.pem`, sin desactivar la verificación.
+- **Error en mi script de prueba:** pasé `"reject"` como texto a `resolve` y falló porque espera un `Decision`. La acción
+  seguía pendiente en Cosmos DB; convertí el valor y se resolvió bien.
+- **`equipo-07` ya tenía el pipeline, Cosmos DB y el chat con `AGENT_SCOPE`** (los pasos 1, 2 y el `dev/chat.py` del
+  paso 8), así que no escribí código en esta sesión y mi PR solo trae este archivo.
+
+### Conclusión
+
+El agente de `team-07` corre en Azure con la identidad administrada: lee `idx-team-07`, llama al MCP compartido y guarda
+las sesiones en Cosmos DB, sin api keys en la imagen ni en las variables. La acción pendiente sobrevive a un reinicio
+porque vive en el contenedor `team-07` y no en la memoria del proceso. El agente tarda más en las acciones sensibles
+(unos 31 s con tres tools y el razonamiento del modelo) que en una consulta al corpus (unos 5 s).
