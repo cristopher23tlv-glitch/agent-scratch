@@ -470,3 +470,50 @@ El agente de `team-07` corre en Azure con la identidad administrada: lee `idx-te
 las sesiones en Cosmos DB, sin api keys en la imagen ni en las variables. La acción pendiente sobrevive a un reinicio
 porque vive en el contenedor `team-07` y no en la memoria del proceso. El agente tarda más en las acciones sensibles
 (unos 31 s con tres tools y el razonamiento del modelo) que en una consulta al corpus (unos 5 s).
+
+## Sesión 10 — Operación: trazas por turno en App Insights
+
+Equipo: `team-07`. App Insights: `appi-team-07`. Los cuatro casos, contra el agente desplegado (revisión `ca-agent-chat-07--0000003`).
+
+| Caso | `operation_Id` | Latencia (ms) | Tokens de entrada | Tokens de salida | Tools | Error | Observaciones |
+|---|---|---|---|---|---|---|---|
+| Saludo | `5c6844f0b33e2cdce50cd72486a61353` | 2.118 | 1.374 | 106 | — | No | Intención `greeting`. El modelo tardó 1.787 ms (84 %). Igual calculó el embedding (167 ms) y buscó en el índice (107 ms) aunque no hacía falta |
+| Consulta con retrieval | `21483e572268e7ce250150f75c35fe92` | 9.518 | 1.561 | 1.072 | — | No | Intención `product_question`. El modelo tardó 8.384 ms (88 %); embedding 216 ms y búsqueda 103 ms. Fue el primer turno tras el arranque de la app (ver abajo) |
+| Llamada a tool | `9e76fe4abc2ef8cdb56a2c7d3dc1f547` | 5.938 | 3.386 | 486 | `get_cards:ok` | No | Intención `data_query`. Dos llamadas al modelo (1.401 ms y 4.095 ms, 93 %). La tool tardó 76 ms y dentro hay 3 `POST /mcp` (46 ms en total). No pedí ninguna acción sensible |
+| Error controlado | `f82fa5c4a9e0fa5039c41fd56c3a052b` | 25 | — | — | — | Sí: `not_found` (HTTP 404) | `chat.decision` con `success = false` y `agent.error = not_found`, sobre la sesión `00000000-…` y el `action_id` `call-inventada`. El `POST /chat/actions` midió 28 ms: falló al leer la sesión en Cosmos DB, sin llamar al modelo |
+
+La latencia, los tokens y las tools salen de los spans `chat.turn` y `chat.decision`, consultados con la consulta KQL del paso 4. Aparecieron en menos de 4 minutos. Las trazas no incluyen el texto de la conversación.
+
+### Lo que dice el workbook
+
+El workbook `Turnos del agente` ya estaba creado en `appi-team-07` (lo creó otra persona del equipo), así que no lo importé de nuevo. No abrí sus paneles en el portal: calculé lo mismo con KQL sobre los spans de mis cuatro pruebas, que coincide con lo que el workbook agrupa.
+
+| Panel | Lo que vi |
+|---|---|
+| Turnos y errores | 3 turnos con respuesta y 1 decisión fallida en mis pruebas; los `POST /chat/stream` fueron 200 y el `POST /chat/actions`, 404 |
+| Latencia por intención | `product_question` 9.518 ms · `data_query` 5.938 ms · `greeting` 2.118 ms. Con un turno por intención, p50 y p95 son el mismo valor |
+| Tokens por turno | Entrada / salida: saludo 1.374 / 106 · retrieval 1.561 / 1.072 · tool 3.386 / 486. El turno con tool llamó dos veces al modelo y gastó más tokens de entrada que los otros |
+| Tools del MCP | `get_cards`: 1 llamada, `ok`, 76 ms |
+| Turnos con error | Solo `chat.decision` con `not_found` y el `operation_Id` de la tabla |
+| Dónde se va el tiempo de un turno | En el modelo: 15,7 s de 17,6 s (89 %) en los tres turnos con respuesta. Embeddings, búsqueda, Cosmos DB y MCP sumaron entre 0,2 y 0,5 s por turno |
+
+### Lo que me llamó la atención en las trazas
+
+- **El primer pedido tras escalar a cero no se ve en el span del turno.** Mi primer saludo falló en el cliente por el timeout de 30 s y no dejó ningún `chat.turn`: el primer `GET /health` que llegó al agente es del `19:52:15`, unos 38 s después de mi pedido. Lo repetí y funcionó. El turno de retrieval fue el primero que atendió la app ya arrancada y se nota en sus dependencias: `GET /msi/token` (304 ms) y 201 ms de Cosmos DB, contra 25 y 53 ms en los turnos siguientes.
+- **`ContainerProxy.read_item` sale con `success = false` en cada sesión nueva.** La lectura devuelve 404 porque la sesión todavía no existe (la dependencia HTTP de debajo marca `success = true`). No es una falla del agente, pero ensucia el panel de errores si se filtra por dependencias fallidas.
+- **El MCP se llama tres veces en un turno con una tool:** `server/discover`, `tools/call` y `tools/list`, cada una con su `POST /mcp`. Son 46 ms en total, así que hoy no pesa.
+
+### ¿Qué optimizarías primero y por qué?
+
+**El modelo.** Es el 84 a 93 % del tiempo de cada turno con respuesta, y no cambia con el tamaño de la búsqueda (el retrieval tardó 0,3 s en total). Lo que probaría primero, sin haberlo medido todavía:
+
+1. Bajar el esfuerzo de razonamiento de `gpt-5-mini` en las respuestas simples. La respuesta con retrieval generó 1.072 tokens de salida en 8,4 s.
+2. En el turno con tool, la segunda llamada al modelo (4.095 ms) es la más lenta; ver si el resultado de la tool se puede resumir antes de devolvérselo.
+3. Mantener una réplica mínima, para que el cliente no espere unos 38 s en el primer pedido tras escalar a cero.
+
+### Conclusión
+
+- **Cada turno deja una traza con su `operation_Id`.** Con ella se ven la latencia, los tokens, la tool y cada llamada a Foundry, AI Search, Cosmos DB y el MCP, sin guardar la conversación en los spans.
+- **El cuello de botella es el modelo (89 % del tiempo)**, no la búsqueda, Cosmos DB ni el MCP.
+- **El error controlado queda ubicable:** `chat.decision` en rojo, `agent.error = not_found` y 25 ms.
+- **Tests:** `uv run pytest` da 146 passed y 5 skipped, 151 en total como indica la guía. Los 5 skipped son `test_golden_sets.py`, que necesita `evals.zip` de la plataforma.
