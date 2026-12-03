@@ -281,3 +281,34 @@ En el transcurso de las pruebas me topé con varios inconvenientes prácticos qu
 ### Conclusión
 
 Con estas pruebas aprendí que el agente ya funciona de punta a punta en Azure (Healthy en /health, con 139 pruebas locales superadas y secretos protegidos en Application Insights), logrando integrar Cosmos DB para que las aprobaciones sensibles sobrevivan incluso a un reinicio del servidor (CLI-9001 como registered) y AI Search (idx-team-07) para respaldar sus respuestas con Fuentes:; además, identifiqué que nuestro principal reto técnico ahora es optimizar la latencia, ya que el escalado a cero provoca arranques en frío de hasta 30 segundos y las consultas complejas con RAG o herramientas toman entre 18 y 38 segundos.
+
+## Sesión 10 — Trazas por turno y dashboard
+
+Equipo: `team-07`. App Insights: `appi-team-07`. Los cuatro casos contra el agente desplegado (paso 8).
+
+| Caso | `operation_Id` | Latencia (ms) | Tokens de entrada | Tokens de salida | Tools | Error | Observaciones |
+|---|---|---|---|---|---|---|---|
+| Saludo | —`b2a6e0705f7d68b655a1413f2ec08e82` | 4,960 | 1,369 | 258 | — | — | Respuesta directa (`greeting`) sin llamadas a tools; todo el tiempo se va en la llamada inicial al LLM (`Foundry - chat`). |
+| Consulta con retrieval | — `b2a6e0705f7d68b655a1413f2ec08e82` | 12,044 | 1,676 | 997 | — | — | Recupera 2 fragmentos de `credit-line-increase.md` (`AI Search` + embeddings) y responde en 12,044 ms sin invocar tools MCP. |
+| Llamada a tool | `b2a6e0705f7d68b655a1413f2ec08e82` | 48,267 _(28,793 ms en consola)_ | 8,597 | 2,771 | `get_cards:ok`, `get_credit_line:ok`, `request_credit_line_increase:pending_approval` | — | Encadena 3 tools MCP y sube el contexto a 8,597 tokens de entrada; la acción sensible queda en `pending_approval` hasta la aprobación del asesor. |
+| Error controlado | `fe45b12a5ba8cf5810bfe7cd53580973` | 61,919 _(62,877 ms en consola)_ | 3,592 | 2,063 | `get_cards:error` | `error` en `get_cards` (`El servicio del banco no responde...`) | `tool get_cards` falla tras 42,829 ms (`success = False`), pero el turno (`chat.turn`) captura el error y responde con gracia ofreciendo reintentar; en el log también aparece `6379267f1b670ddb02149654cb82f392` con fallo rápido (`not_found`, 142 ms). |
+
+En **Observaciones**, una línea: lo que llamó la atención de la traza (qué se llevó el tiempo, la dependencia que falló, si el
+error permite ubicar el turno). En **Tools**, `—` si el turno no llamó ninguna.
+
+### Lo que dice el workbook
+
+| Panel | Lo que viste |
+|---|---|
+| Latencia p95 por intención | `sensitive_action` es la intención más lenta con p95 de 62,415 ms (p50 24,017 ms en 4 turnos), seguida por `greeting` (p95 20,566 ms, p50 4,556 ms) y `product_question` (p95 19,501 ms, p50 11,621 ms). |
+| Tokens por turno | En 12 turnos se consumieron 38.6K tokens de entrada y 17K de salida (9.31K `tokens_por_turno` y 4.5 `llm_por_turno`), y se nota cómo el contexto crece bastante cuando se encadenan varias tools (de 1,369 a 8,597 tokens de entrada). |
+| Dónde se va el tiempo de un turno | El tiempo acumulado se concentra en `Foundry - chat` (164,144 ms en 27 llamadas, p95 10,683 ms) y `MCP` (77,953 ms en 23 llamadas, con el p95 más alto: 17,712 ms); en cambio, `Cosmos DB` hace 95 llamadas pero apenas suma 1,251 ms. |
+| Tools con error | `get_cards` registra 2 llamadas con `error` y un p95 de 38,787 ms (frente a 82 ms cuando responde `ok`); `request_credit_line_increase` aparece con `pending_approval` (2) y `ok` (2), y `get_credit_line` con `ok` (2). |
+
+### ¿Qué optimizarías primero y por qué?
+
+Como estoy aprendiendo a diagnosticar el agente con estas trazas, empezaría optimizando el **timeout y manejo de reintentos en `MCP` / `get_cards`**: cuando `get_cards` falla tarda 42,829 ms antes de devolver el error (p95 de 38,787 ms en el panel), lo que dispara la latencia del turno completo a ~62 segundos. Con un timeout más corto y fail-fast en `MCP`, el agente seguiría dando su respuesta controlada sin hacer esperar tanto al usuario. En segundo lugar, revisaría las llamadas a `Foundry - chat` (164,144 ms acumulados y hasta 8,597 tokens de entrada en un turno) para reducir el contexto enviado entre pasos.
+
+### Conclusión
+
+Al cruzar la conversación con las trazas y el workbook entendí cómo cada paso del flujo impacta en tiempo y costo: un saludo simple toma ~4.9 s con una sola llamada al modelo, una consulta RAG sube a ~12 s al sumar embeddings y `AI Search`, y una acción sensible con múltiples tools llega a ~48–62 s por los múltiples viajes al LLM y a `MCP`. También comprobé que, aunque `get_cards` falle y demore mucho, un buen manejo de error controlado permite que el agente informe al usuario y continúe la conversación en el siguiente turno, y que buscar por `operation_Id` en el log es indispensable cuando el panel de errores aún no refleja los datos por demora de ingesta.
