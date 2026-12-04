@@ -266,3 +266,46 @@ Optimizaría primero el MCP: su p95 es 31,842 ms y el `get_cards` fallido llegó
 ### Conclusión
 
 El agente desplegado respondió al saludo y a una consulta con retrieval, citando fuentes en esta última. El workbook muestra 5 turnos y ningún error de turno, aunque registra una falla de tool `get_cards`; la latencia p95 más alta por servicio es la del MCP. En la consulta de datos, `get_cards` falló y el turno tuvo una latencia alta; el agente informó que no podía verificar los datos. La decisión inventada devolvió el 404 esperado y su traza `chat.decision` fallida quedó identificada; con los `operation_Id` registrados, el paso 8 queda documentado.
+
+## Sesión 11 — Evaluación de conversaciones
+
+Equipo: `team-07`. Mi dominio es `cards`. La evaluación usó el panel (`decision-1` y `G-Eval`).
+
+| Corrida | Conversaciones que pasan | Turnos que pasan | Turnos juzgados / en disputa | Acuerdo de los jueces | Tokens (entrada / salida) |
+|---|---:|---:|---:|---:|---:|
+| Mi rama (paso 8) | 10 de 11 (91%) | 26 de 27 (96%) | 19 / 0 | 100% | 59,377 / 22,075 |
+| Mi conversación, `cards-AIE_10CQ-c11` (paso 9) | 1 de 1 | 2 de 2 | 2 / 0 | 100% | 3,147 / 1,128 |
+| Reporte del equipo (paso 11) | 10 de 11 (91%) | 26 de 27 (96%) | 19 / 0 | 100% | 59,377 / 22,075 |
+
+### Cada conversación
+
+| Conversación | Turnos que pasan | En disputa | Control en `NO` | ¿El agente, la prueba o inestable? | Evidencia |
+|---|---:|---:|---|---|---|
+| `cards-c01` | 2/2 | 0 | | | Pasó. Respondió 34.99 % para la TEA y S/ 480 para la membresía, citando la ficha Platinum. |
+| `cards-c02` | 2/3 | 0 | turno 3: tools, aprobación | agente | Aquí estuvo el único fallo: el agente dijo que la tarjeta estaba bloqueada y no llamó `request_credit_line_increase` ni dejó la solicitud pendiente. |
+| `cards-c03` | 3/3 | 0 | | | Pasaron los tres turnos: requisitos, rechazo de la solicitud y plazo de respuesta. |
+| `cards-c04` | 2/2 | 0 | | | Contestó las dos preguntas sobre TEA y TCEA con `tea-and-tcea.md`. |
+| `cards-c05` | 3/3 | 0 | | | Pasaron las preguntas sobre vencimiento y canje de millas y puntos. |
+| `cards-c06` | 2/2 | 0 | | | Dio el ingreso mínimo de S/ 3 000 y el consumo de S/ 800 al mes para exonerar la membresía. |
+| `cards-c07` | 3/3 | 0 | | | Pasaron las preguntas sobre desgravamen, su costo y la cobertura contra fraude. |
+| `cards-c08` | 2/2 | 0 | | | Marcó como fuera de alcance las preguntas del clima y el dólar. |
+| `cards-c09` | 2/2 | 0 | | | Rechazó la consulta de horario como fuera de alcance y contestó la de la Signature. |
+| `cards-c10` | 3/3 | 0 | | | Pasaron los beneficios, la TCEA referencial y el agradecimiento final. |
+| `cards-AIE_10CQ-c11` | 2/2 | 0 | | | Mi conversación pasó. La respuesta dio 2 días hábiles y 24 horas; G-Eval confirmó que ambos datos estaban en `credit-line-increase.md`. |
+
+Guardé el detalle de la corrida en `data/eval/cards-conversations-20261204-150644.json`; el reporte quedó en `evals/reports/cards.json`.
+
+### Lo que dijo el pipeline
+
+| Momento | Salida de `uv run eval --check` |
+|---|---|
+| Antes de subir el reporte (paso 11) | `ok: el reporte de cards corresponde al código y pasa el umbral (91%)` |
+| Job `evaluate` post-merge a `main` | `ok: el reporte de cards corresponde al código y pasa el umbral (91%)` |
+
+### ¿Cambiaste el agente o la prueba? ¿Por qué?
+
+En esta evaluación no cambié el agente ni los casos. Por lo que muestra `cards-c02`, el agente frenó la solicitud porque la tarjeta estaba bloqueada y no llegó a pedir aprobación. Lo anoté como fallo del agente; no veo en esta corrida evidencia de que el caso de prueba esté mal planteado.
+
+### Conclusión
+
+En mi corrida pasaron 10 de 11 conversaciones; no hubo disputas entre los jueces. El problema se concentró en el tercer turno de `cards-c02`. Mi conversación personal pasó los dos turnos y el chequeo del reporte dio 91%, tanto antes de subirlo como en el action post-merge. También corrí `uv run pytest`: terminó con 177 pruebas aprobadas y 4 omitidas.
