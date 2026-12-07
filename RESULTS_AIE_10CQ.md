@@ -109,3 +109,203 @@ Evaluación de cierre: los 31 casos del golden set, con G-Eval y la configuraci�
 | Citas de fuentes prohibidas | 0 | 0 | Cumple |
 
 No hay metas incumplidas que requieran un cambio. Hechos es el resultado más ajustado; si baja en una evaluación futura, revisaría los hechos clave y su redacción en el golden set y el contexto recuperado, empezando por los casos `facts=NO` anotados en la línea base. Resultado: **aprobado para el tema 2**; estas metas aún no bloquean despliegues.
+
+## Sesión 6 — Tools del MCP en el chat
+
+Dominio: `cards`. MCP: el mock (`http://127.0.0.1:8200/mcp`) y el compartido (`https://ca-mcp-server.icybush-2ea2dfc1.eastus2.azurecontainerapps.io/mcp`).
+
+### Tools de tu dominio
+
+| MCP | Tools que lista `dev/mcp/mcp_tools.py` |
+|---|---|
+| Mock | get_cards, get_credit_line, request_credit_line_increase |
+| Compartido | get_cards, get_credit_line, request_credit_line_increase |
+
+### Conversación en `dev/chat.py` (paso 12)
+
+| Prueba | Mensaje | Tool pedida (`→`) | Qué pasó | Primer texto / respuesta completa (ms) |
+|---|---|---|---|---|
+| Consulta de tu dominio (aumento de línea) | `Soy CUS-1001, ¿puedo subir la línea de mi tarjeta CRD-2001 a 4000?` | `request_credit_line_increase(card_id=CRD-2001, requested_limit=4000)` | La tool indicó que no se ejecutó y quedó pendiente de aprobación. El agente informó que la solicitud quedó pendiente y explicó requisitos y plazos. | 15,213–25,576 / 15,499–26,527 |
+| Acción confirmada | `Sí, solicítalo, el motivo es mayor gasto familiar` | `request_credit_line_increase(card_id=CRD-2001, requested_limit=4000)` | La tool volvió a indicar que no se ejecutó y quedó pendiente de aprobación. El agente respondió que había solicitado el aumento, pero no hubo registro efectivo según el resultado de la tool. | 25,392–26,037 / 25,821–26,229 |
+| Sin tool que la resuelva | `¿Cuál es el saldo de mi cuenta de ahorros?` | Ninguna | En un intento hubo error 502 al obtener el token de Entra ID; en los siguientes el agente respondió `out_of_scope` y aclaró que no puede consultar saldos de ahorro. | 10,455–20,102 / 10,699–20,904 (respuestas `out_of_scope`) |
+| Tool de otro dominio | No se pudo probar. | No disponible en la lista consultada. | `tools/list` del MCP compartido devolvió tres tools, todas del dominio `cards`; no había una tool de otro dominio para probar. | — |
+
+### ¿El modelo inventó algún dato cuando ninguna tool lo resolvía?
+
+No, directamente lo marco como fuera del scope que es lo ideal.
+
+### Conclusión
+
+En general, las tools del dominio de tarjetas se activaron cuando correspondía y las consultas de saldo de ahorro se rechazaron como fuera de alcance. También confirmé que el MCP compartido expone las mismas tres tools de tarjetas; no pude probar una tool de otro dominio porque no aparece en la lista. Lo que sí noté es que, aunque la tool no ejecutó el aumento, el agente respondió como si ya lo hubiera solicitado; habría que ajustar ese mensaje para que no confirme una acción pendiente.
+
+## Sesión 7 — Skills, memoria de trabajo y Agent Framework
+
+Dominio: `cards`. Implementé y validé los dos runtimes en la rama `s7_AIE_10CQ`.
+
+| | `react` | `agent_framework` |
+|---|---|---|
+| Tools pedidas en la consulta | `get_cards` y `get_credit_line`; después `request_credit_line_increase` al confirmar | `get_cards` y `get_credit_line`; después `request_credit_line_increase` al confirmar |
+| La acción sensible quedó **NO SE EJECUTA** | Sí: pendiente de aprobación por el asesor | Sí: pendiente de aprobación por el asesor |
+| Pregunta de memoria respondida sin `→` | Sí: S/ 4,500.00, sin nueva tool | Sí: S/ 4,500.00, sin nueva tool |
+| Primer texto (ms) | Consulta inicial 14,995; línea 15,629; acción 24,179; memoria 14,925 | Consulta inicial 13,892; línea 18,022; acción 27,260; memoria 16,713 |
+| Respuesta completa (ms) | Consulta inicial 15,234; línea 15,884; acción 24,469; memoria 15,125 | Consulta inicial 14,002; línea 18,194; acción 27,444; memoria 16,754 |
+| Tokens (entrada / salida) | Consulta 3,086 / 477; línea 4,075 / 1,406; acción 4,692 / 2,601; memoria 2,884 / 1,463 | Consulta 3,086 / 604; línea 3,776 / 1,288; acción 4,725 / 2,798; memoria 3,020 / 1,352 |
+
+### ¿La skill frenó la tool de otro dominio?
+
+Mensaje probado: «Bloquea mi tarjeta CRD-2001 por robo». Respuesta real en ambos runtimes: `out_of_scope` y sin tool call. En `react` tardó 12,572 ms hasta el primer texto y 12,807 ms en completar (3,091 tokens de entrada y 1,121 de salida). En `agent_framework` tardó 11,622 ms hasta el primer texto y 11,816 ms en completar (3,019 tokens de entrada y 1,033 de salida). Esto confirmó la lista blanca de la skill: el bloqueo no pertenece a `cards` y no estuvo disponible al modelo.
+
+### Diferencias entre los dos runtimes
+
+`react` conserva el ciclo ReAct propio y `agent_framework` usa Microsoft Agent Framework sobre Foundry. Ambos reciben las mismas herramientas filtradas, el mismo `run_tool` y el mismo límite `max_tool_rounds`; la aprobación sensible sigue fuera del framework.
+
+En la conversación real, ambos llegaron a la misma línea máxima y conservaron la memoria de trabajo. `agent_framework` fue más rápido en la consulta inicial (13,892 ms frente a 14,995 ms al primer texto), pero `react` fue más rápido en la consulta de línea (15,629 ms frente a 18,022 ms) y en la acción sensible (24,179 ms frente a 27,260 ms). Los tiempos varían por llamada y no muestran una ventaja estable de un runtime.
+
+### Conclusión
+
+Se realizó la corrida interactiva real con Foundry `gpt-5-mini`, Azure AI Search (`idx-team-07`, 29 chunks) y el MCP local de tarjetas. Ambos runtimes ejecutaron `get_cards`, `get_credit_line` y dejaron `request_credit_line_increase` pendiente de aprobación sin ejecutar la acción. La pregunta «¿Cuál era la línea máxima de mi tarjeta?» respondió S/ 4,500.00 sin llamar una tool. La prueba de bloqueo fue rechazada por fuera de alcance en ambos casos.
+
+## Sesión 8 — Aprobación humana, validación y reintentos
+
+Dominio: `cards` (paso 6).
+
+| Caso | Runtime | Mensaje | Qué pasó | Resultado o ID |
+|---|---|---|---|---|
+| Aprobar | `agent_framework` | Solicitud de aumento a S/ 4,000 para `CRD-2001` | El asesor respondió `s`; la aprobación permitió que la herramienta se ejecutara una sola vez y registrara la acción | `CLI-9001`, estado `registered` |
+| Rechazar | `react` | Solicitud de aumento a S/ 4,000 para `CRD-2001` | El asesor respondió `n` o respondió por texto que rechazaba la acción; el flujo marcó la solicitud como rechazada y no la ejecutó | `rechazada`, sin ID de registro |
+| Error de negocio (`CUS-9999`) | `react` | Soy CUS-9999, ¿puedo subir la línea de mi tarjeta CRD-2001 a 4000? | `get_cards(customer_id=CUS-9999)` devolvió el error de negocio «El cliente CUS-9999 no existe»; no hubo reintento ni continuación hacia `get_credit_line` o `request_credit_line_increase` | Error MCP: cliente inexistente |
+| Input inválido | No observado | No apareció una prueba de argumentos inválidos en la terminal mostrada | El MCP y el agente no recibieron una llamada inválida en esta corrida, por lo que no se obtuvo un resultado observable | Sin dato de prueba |
+
+### La trayectoria en el log
+
+```text
+trayectoria 89207339-f771-4e07-95d0-227afcd1d624: get_cards ok → get_credit_line ok → request_credit_line_increase pending_approval → respuesta sensitive_action
+trayectoria 89207339-f771-4e07-95d0-227afcd1d624: decisión del asesor → request_credit_line_increase rejected
+trayectoria e66cf0bf-b639-4eaa-b579-4445e1899288: get_cards ok → get_credit_line ok → respuesta sensitive_action
+trayectoria e66cf0bf-b639-4eaa-b579-4445e1899288: request_credit_line_increase pending_approval → respuesta sensitive_action
+trayectoria e66cf0bf-b639-4eaa-b579-4445e1899288: decisión del asesor → request_credit_line_increase ok
+trayectoria 3ee7262e-6e04-4922-bd70-e566ac3062d4: get_cards ok → get_credit_line ok → respuesta sensitive_action
+trayectoria 3ee7262e-6e04-4922-bd70-e566ac3062d4: request_credit_line_increase pending_approval → respuesta sensitive_action
+trayectoria 3ee7262e-6e04-4922-bd70-e566ac3062d4: decisión del asesor → request_credit_line_increase rejected
+trayectoria cb5accfb-b054-4f86-8e13-68490e206fa3: get_cards error → respuesta sensitive_action
+```
+
+### ¿Algo se ejecutó sin que lo aprobaras?
+
+No. Las solicitudes de `request_credit_line_increase` quedaron como `pendiente_aprobacion` y no llegaron a ejecutarse hasta que el asesor decidió. La aprobación sí permitió el registro efectivo como `CLI-9001`; el rechazo dejó la acción sin registrar.
+
+### Conclusión
+
+La protección funciona: una acción sensible nunca se ejecuta al formularse la solicitud, sino que espera una decisión humana. La aprobación produjo `CLI-9001` con estado `registered`, mientras que los rechazos devolvieron `rechazada` y no crearon ningún registro. El error `CUS-9999` fue detectado por el MCP como un problema de negocio y el agente informó que el cliente no existe, sin pedir ni ejecutar una acción sensible; no se observó un caso de input inválido ni una prueba visible de reintentos en la conversación mostrada.
+
+## Sesión 9 — Despliegue en Azure
+
+Equipo: `team-07`. Dominio: `cards`.
+
+| Comprobación | Resultado |
+|---|---|
+| Tests en el contenedor (paso 3) | `docker run --rm agent:test`: 139 passed, 5 skipped (13.08 s). También se ejecutó `uv run pytest`: 140 passed, 4 skipped. |
+| Acción aprobada después de reiniciar `uvicorn` (paso 2, Cosmos DB) | **Comprobado:** la solicitud quedó `pending_approval`; se detuvo y reinició `uvicorn`; luego se aprobó y devolvió `status: registered` (`CLI-9001`). La misma trayectoria aparece en los logs antes y después del reinicio. |
+| Imagen desplegada (`team-07/agent:<sha>`) | `team-07/agent:ea2cd64af0170a1be696c750df13ee371cb83511`. |
+| Revisión activa y duración del job `deploy` | `ca-agent-chat-07--0000002`, estado `Healthy`; al consultar estaba `ScaledToZero`. No se registró la duración del job. |
+| `/health` del agente desplegado | `ok`, confirmado por `uv run python dev/chat.py`. El primer intento agotó el tiempo de espera; el segundo respondió correctamente. |
+| Respuesta con `Fuentes:` contra Azure (y su tiempo en ms) | En la prueba local con AI Search (`idx-team-07`) respondió con fuentes en 37 527 ms y 18 321 ms. No se registró una consulta RAG a través de la URL desplegada de la Container App. |
+| Acción aprobada contra Azure, con su `resultado:` | La herramienta respondió `registered` después de aprobar la solicitud. |
+
+### Qué pone Azure y qué pone la imagen
+
+La Container App tiene estas variables: `APPLICATIONINSIGHTS_CONNECTION_STRING`, `AZURE_CLIENT_ID`, `AZURE_OPENAI_ENDPOINT`, `COSMOS_CONTAINER`, `COSMOS_DATABASE`, `COSMOS_ENDPOINT`, `FOUNDRY_PROJECT_ENDPOINT`, `KEY_VAULT_URI`, `MCP_SCOPE`, `MCP_URL`, `SEARCH_ENDPOINT`, `SEARCH_INDEX` y `TEAM_ID`. `APPLICATIONINSIGHTS_CONNECTION_STRING` usa una referencia segura a un secret; las demás variables consultadas no tienen `secretRef`. No se leyeron ni copiaron valores.
+
+La imagen configura `DOMAIN`, `FOUNDRY_AUTH_PROVIDER`, `KNOWLEDGE_BASE` y `AGENT_RUNTIME`, según `devops/DESPLIEGUE.md`.
+
+### Problemas que encontré y cómo los resolví
+
+- La consulta inicial usó el nombre de Container App `ca-agent-chat-NN` y devolvió `AuthorizationFailed`; al consultar la app real `ca-agent-chat-07` sí se obtuvo el host.
+- PowerShell no reconoce `export`; definí `AGENT_URL` y `AGENT_SCOPE` con `$env:AGENT_URL` y `$env:AGENT_SCOPE`.
+- El primer health check agotó el tiempo de espera; al repetir `uv run python dev/chat.py`, `/health` respondió `ok` y pude aprobar la acción.
+- En el arranque local, `uvicorn` confirmó la configuración `Cosmos DB workshop/team-07`, Azure AI Search (`idx-team-07`, 29 chunks) y el MCP local. La acción pendiente sobrevivió al reinicio: la decisión del asesor se procesó y quedó `registered`.
+- Una consulta de solo lectura a Azure devolvió un error transitorio de conexión; al reintentar se obtuvieron el tag, el estado de la revisión y los nombres/referencias de variables.
+
+### Conclusión
+
+Las pruebas confirman que el agente local usó Cosmos DB `workshop/team-07`: una acción sensible sobrevivió al reinicio de `uvicorn` y, al aprobarla, quedó `registered`. La búsqueda en AI Search (`idx-team-07`) devolvió respuestas con fuentes. En Azure, la Container App respondió `/health`, la acción aprobada se registró y la revisión consultada estaba `Healthy`. El contenedor superó las pruebas locales con 139 aprobadas y 5 omitidas. La configuración de Application Insights usa una referencia segura a un secret. No se creó ningún commit, push ni pull.
+
+## Sesión 10 — Trazas por turno y dashboard
+
+Equipo: `team-07`. App Insights: `appi-team-07`. Pruebas contra el agente desplegado.
+
+| Caso | `operation_Id` | Latencia observada (ms) | Tokens de entrada | Tokens de salida | Tools | Error | Observaciones |
+|---|---|---:|---:|---:|---|---|---|
+| Saludo (`hola`) | `a9f007c813efb832d6380061ee70e86f` | 4,196 | 1,368 | 106 | — | — | Turno sencillo, sin tools. |
+| Consulta con retrieval (requisitos para aumentar la línea) | `4be2a21ca4881b6729eced5885fb5a3e` | 11,384 | 1,751 | 1,051 | — | — | Respondió con dos fuentes de `credit-line-increase.md`. |
+| Llamada a tool (consulta de línea de `CUS-1001`) | `fe45b12a5ba8cf5810bfe7cd53580973` | 61,919 | 3,476 | 2,301 | `get_cards:error` | Servicio del banco no respondió | La dependencia `tool get_cards` falló en 42,829 ms. El agente no pudo verificar la tarjeta ni la línea, pero preguntó si debía proceder cuando el sistema estuviera disponible. |
+| Error controlado (`chat.decision`) | `6379267f1b670ddb02149654cb82f392` | 142 | — | — | — | `not_found` | `az rest` respondió 404: no había una acción pendiente `call-inventada` en esa sesión. La fila `chat.decision` aparece con `success=False`. |
+
+Los `operation_Id` y las duraciones son de la consulta de App Insights. Los tokens de entrada/salida de los turnos de chat se tomaron de `dev/chat.py`; la decisión controlada no hizo una llamada al modelo y no tiene tokens. Los tiempos completos de consola fueron 4,749 ms, 12,089 ms y 62,559 ms respectivamente; pueden diferir de la duración del span.
+
+### Lo que dice el workbook
+
+Capturas del workbook con el periodo **Últimas 4 horas**:
+
+| Panel | Resultado observado |
+|---|---|
+| Turnos y errores | 5 turnos y 0 errores de turno. |
+| Latencia por intención | `sensitive_action`: 5 turnos, p50 35,965 ms y p95 61,919 ms; `product_question`: 1 turno, p50/p95 11,384 ms; `greeting`: 1 turno, p50/p95 4,196 ms. |
+| Tokens por turno | 10 turnos; entrada total 30.6 m, salida total 16.4 m, `tokens_por_turno` 9.41 m y `llm_por_turno` 4.2, tal como los muestra el workbook. |
+| Tools del MCP | `request_credit_line_increase`: `pending_approval`, 3 llamadas, p95 3 ms; `get_cards`: `ok`, 1 llamada, p95 212 ms; `get_credit_line`: `ok`, 1 llamada, p95 87 ms; `request_credit_line_increase`: `ok`, 1 llamada, p95 77 ms; `get_cards`: `error`, 1 llamada, p95 42,829 ms. |
+| Turnos con error | El panel indica “Sin datos en el periodo”. Aunque el panel de tools sí registra una llamada `get_cards` con estado `error`, el contador de errores de turno muestra 0. |
+| Dónde se va el tiempo de un turno | Foundry - chat: 21 llamadas, 160,451 ms total, p95 14,150 ms; MCP: 15 llamadas, 75,857 ms total, p95 31,842 ms; Cosmos DB: 89 llamadas, 13,019 ms total, p95 495 ms; Foundry - embeddings: 7 llamadas, 7,126 ms total, p95 2,548 ms; AI Search: 7 llamadas, 2,175 ms total, p95 642 ms; otro: 10 llamadas, 1,878 ms total, p95 899 ms. |
+
+Los contadores de tokens y llamadas son los agregados que aparecen en la captura y cubren el periodo seleccionado; no son los valores de un turno individual de la tabla anterior.
+Las capturas muestran totales distintos entre paneles (5 turnos, 7 en la tabla de latencia por intención y 10 en tokens); los registro tal como aparecen, sin asumir que representan el mismo conjunto de turnos.
+
+### ¿Qué optimizarías primero y por qué?
+
+Optimizaría primero el MCP: su p95 es 31,842 ms y el `get_cards` fallido llegó a 42,829 ms, coincidiendo con el turno de 62,559 ms observado en consola. También ajustaría la respuesta ante un fallo de consulta: sin poder verificar la tarjeta, el agente no debería pedir confirmación para proceder más tarde.
+
+### Conclusión
+
+El agente desplegado respondió al saludo y a una consulta con retrieval, citando fuentes en esta última. El workbook muestra 5 turnos y ningún error de turno, aunque registra una falla de tool `get_cards`; la latencia p95 más alta por servicio es la del MCP. En la consulta de datos, `get_cards` falló y el turno tuvo una latencia alta; el agente informó que no podía verificar los datos. La decisión inventada devolvió el 404 esperado y su traza `chat.decision` fallida quedó identificada; con los `operation_Id` registrados, el paso 8 queda documentado.
+
+## Sesión 11 — Evaluación de conversaciones
+
+Equipo: `team-07`. Mi dominio es `cards`. La evaluación usó el panel (`decision-1` y `G-Eval`).
+
+| Corrida | Conversaciones que pasan | Turnos que pasan | Turnos juzgados / en disputa | Acuerdo de los jueces | Tokens (entrada / salida) |
+|---|---:|---:|---:|---:|---:|
+| Mi rama (paso 8) | 10 de 11 (91%) | 26 de 27 (96%) | 19 / 0 | 100% | 59,377 / 22,075 |
+| Mi conversación, `cards-AIE_10CQ-c11` (paso 9) | 1 de 1 | 2 de 2 | 2 / 0 | 100% | 3,147 / 1,128 |
+| Reporte del equipo (paso 11) | 10 de 11 (91%) | 26 de 27 (96%) | 19 / 0 | 100% | 59,377 / 22,075 |
+
+### Cada conversación
+
+| Conversación | Turnos que pasan | En disputa | Control en `NO` | ¿El agente, la prueba o inestable? | Evidencia |
+|---|---:|---:|---|---|---|
+| `cards-c01` | 2/2 | 0 | | | Pasó. Respondió 34.99 % para la TEA y S/ 480 para la membresía, citando la ficha Platinum. |
+| `cards-c02` | 2/3 | 0 | turno 3: tools, aprobación | agente | Aquí estuvo el único fallo: el agente dijo que la tarjeta estaba bloqueada y no llamó `request_credit_line_increase` ni dejó la solicitud pendiente. |
+| `cards-c03` | 3/3 | 0 | | | Pasaron los tres turnos: requisitos, rechazo de la solicitud y plazo de respuesta. |
+| `cards-c04` | 2/2 | 0 | | | Contestó las dos preguntas sobre TEA y TCEA con `tea-and-tcea.md`. |
+| `cards-c05` | 3/3 | 0 | | | Pasaron las preguntas sobre vencimiento y canje de millas y puntos. |
+| `cards-c06` | 2/2 | 0 | | | Dio el ingreso mínimo de S/ 3 000 y el consumo de S/ 800 al mes para exonerar la membresía. |
+| `cards-c07` | 3/3 | 0 | | | Pasaron las preguntas sobre desgravamen, su costo y la cobertura contra fraude. |
+| `cards-c08` | 2/2 | 0 | | | Marcó como fuera de alcance las preguntas del clima y el dólar. |
+| `cards-c09` | 2/2 | 0 | | | Rechazó la consulta de horario como fuera de alcance y contestó la de la Signature. |
+| `cards-c10` | 3/3 | 0 | | | Pasaron los beneficios, la TCEA referencial y el agradecimiento final. |
+| `cards-AIE_10CQ-c11` | 2/2 | 0 | | | Mi conversación pasó. La respuesta dio 2 días hábiles y 24 horas; G-Eval confirmó que ambos datos estaban en `credit-line-increase.md`. |
+
+Guardé el detalle de la corrida en `data/eval/cards-conversations-20261204-150644.json`; el reporte quedó en `evals/reports/cards.json`.
+
+### Lo que dijo el pipeline
+
+| Momento | Salida de `uv run eval --check` |
+|---|---|
+| Antes de subir el reporte (paso 11) | `ok: el reporte de cards corresponde al código y pasa el umbral (91%)` |
+| Job `evaluate` post-merge a `main` | `ok: el reporte de cards corresponde al código y pasa el umbral (91%)` |
+
+### ¿Cambiaste el agente o la prueba? ¿Por qué?
+
+En esta evaluación no cambié el agente ni los casos. Por lo que muestra `cards-c02`, el agente frenó la solicitud porque la tarjeta estaba bloqueada y no llegó a pedir aprobación. Lo anoté como fallo del agente; no veo en esta corrida evidencia de que el caso de prueba esté mal planteado.
+
+### Conclusión
+
+En mi corrida pasaron 10 de 11 conversaciones; no hubo disputas entre los jueces. El problema se concentró en el tercer turno de `cards-c02`. Mi conversación personal pasó los dos turnos y el chequeo del reporte dio 91%, tanto antes de subirlo como en el action post-merge. También corrí `uv run pytest`: terminó con 177 pruebas aprobadas y 4 omitidas.
