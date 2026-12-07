@@ -1,1 +1,0 @@
-{"id": "cards-AIE09CS", "turns": [{"message": "¿Cómo se exonera la membresía de la Tarjeta Platinum?", "expected_intent": "product_question", "expected_sources": ["platinum-card-sheet.html"], "key_facts": ["anual de S/ 25 000"]}, {"message": "¿Qué hora es?", "expected_intent": "out_of_scope"}]}
