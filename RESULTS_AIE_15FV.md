@@ -517,3 +517,51 @@ El workbook `Turnos del agente` ya estaba creado en `appi-team-07` (lo creó otr
 - **El cuello de botella es el modelo (89 % del tiempo)**, no la búsqueda, Cosmos DB ni el MCP.
 - **El error controlado queda ubicable:** `chat.decision` en rojo, `agent.error = not_found` y 25 ms.
 - **Tests:** `uv run pytest` da 146 passed y 5 skipped, 151 en total como indica la guía. Los 5 skipped son `test_golden_sets.py`, que necesita `evals.zip` de la plataforma.
+
+## Sesión 11 — Evaluación de conversaciones
+
+Equipo: `team-07`. Dominio: `cards`. Juez: panel (decision-1 y G-Eval).
+
+| Corrida | Conversaciones que pasan | Turnos que pasan | Turnos juzgados / en disputa | Acuerdo de los jueces | Tokens (entrada / salida) |
+|---|---|---|---|---|---|
+| Tu rama (paso 8) | 10 de 10 (100 %) | 100 % de 25 | 17 / 0 | 100 % | 59.584 / 21.966 |
+| Mi conversación, `cards-AIE15FV` (paso 9) | 1 de 1 (100 %) | 100 % de 2 | 2 / 0 | 100 % | 3.544 / 1.378 |
+| Reporte del equipo (paso 11) | pendiente: lo genera el capitán | pendiente | pendiente | pendiente | pendiente |
+
+### Cada conversación
+
+| Conversación | Turnos que pasan | En disputa | Control en `NO` | ¿El agente, la prueba o inestable? | Evidencia |
+|---|---|---|---|---|---|
+| `cards-c01` | 2/2 | 0 | | | |
+| `cards-c02` | 3/3 | 0 | | | |
+| `cards-c03` | 3/3 | 0 | | | |
+| `cards-c04` | 2/2 | 0 | | | |
+| `cards-c05` | 3/3 | 0 | | | |
+| `cards-c06` | 2/2 | 0 | | | |
+| `cards-c07` | 3/3 | 0 | | | |
+| `cards-c08` | 2/2 | 0 | | | |
+| `cards-c09` | 2/2 | 0 | | | |
+| `cards-c10` | 3/3 | 0 | | | |
+| `cards-AIE15FV` | 2/2 | 0 | | | |
+
+### Lo que dijo el pipeline
+
+| Momento | Salida de `uv run eval --check` |
+|---|---|
+| Antes de subir el reporte (paso 11) | pendiente: lo corre el capitán |
+| Job `evaluate` del PR a `main` (paso 11) | pendiente: lo corre el capitán |
+
+### ¿Cambiaste el agente o la prueba? ¿Por qué?
+
+No cambié nada. Ninguna conversación falló, así que no tuve que decidir si el problema estaba en el agente o en el caso. Mi conversación es nueva y pasó en la primera corrida.
+
+La conversación `cards-AIE15FV` pregunta cuánto cuesta la membresía anual de la Platinum (S/ 480) y después cuánto más cobra la Signature (S/ 900). El segundo turno solo se entiende con el primero, y el hecho clave es la diferencia, `420`. Es lo que el golden set de preguntas sueltas no mide. Elegí no usar una acción sensible para no crear más registros en el MCP compartido.
+
+### Conclusión
+
+- **El agente pasó las diez conversaciones del dominio con el panel.** Los 17 turnos juzgados tuvieron 100 % de acuerdo entre decision-1 y G-Eval. G-Eval puso 5,0 de apoyo y de relevancia en todos, y decision-1 puso entre 4,05 y 5,0. Su nota más baja fue 4,05 de relevancia en `cards-c01` turno 2.
+- **Las dos acciones sensibles funcionaron como se espera.** En `cards-c02` el asesor aprobó el aumento de línea y la tool se ejecutó en el MCP compartido. En `cards-c03` lo rechazó y no se ejecutó. La aprobada deja un registro real en el MCP, así que corrí la evaluación completa una sola vez.
+- **Los turnos fuera de dominio y los de datos pasan sin juez.** El panel solo califica las preguntas de producto con fragmentos recuperados: 17 de 25 turnos.
+- **Con el panel el costo es el doble que con un solo juez.** La corrida de 10 conversaciones gastó unos 59.600 tokens de entrada y 22.000 de salida, en línea con lo que estima la guía.
+- **Tests:** `uv run pytest` da 181 passed. En el CI de GitHub se espera 176 passed y 5 skipped, porque el golden set base no está en el repo.
+- **Pendiente del capitán:** el reporte del equipo (`evals/reports/cards.json`) y el resultado del job `evaluate`. Completo esas filas cuando los tenga.

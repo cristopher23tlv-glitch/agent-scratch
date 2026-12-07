@@ -312,3 +312,47 @@ Como estoy aprendiendo a diagnosticar el agente con estas trazas, empezaría opt
 ### Conclusión
 
 Al cruzar la conversación con las trazas y el workbook entendí cómo cada paso del flujo impacta en tiempo y costo: un saludo simple toma ~4.9 s con una sola llamada al modelo, una consulta RAG sube a ~12 s al sumar embeddings y `AI Search`, y una acción sensible con múltiples tools llega a ~48–62 s por los múltiples viajes al LLM y a `MCP`. También comprobé que, aunque `get_cards` falle y demore mucho, un buen manejo de error controlado permite que el agente informe al usuario y continúe la conversación en el siguiente turno, y que buscar por `operation_Id` en el log es indispensable cuando el panel de errores aún no refleja los datos por demora de ingesta.
+
+
+## Sesión 11 — Evaluación de conversaciones
+
+Equipo: `team-07`. Dominio: _(paso 8: `cards` de tu `.env`)_. Juez: panel (decision-1 y G-Eval).
+
+| Corrida | Conversaciones que pasan | Turnos que pasan | Turnos juzgados / en disputa | Acuerdo de los jueces | Tokens (entrada / salida) |
+|---|---|---|---|---|---|
+| Tu rama (paso 8) | 10 / 10 (100%) | 25 / 25 (100%) | 17 juzgados / 0 en disputa | 100% | 59182 / 23729 |
+| Tu conversación, `cards-AIE09CS` (paso 9) | 1 / 1 (100%) | 2 / 2 (100%) | 1 juzgado / 0 en disputa | 100% | 3528 / 1206 |
+| Reporte del equipo (paso 11) | 10 de 11 (91%) | 26 de 27 (96%) | 19 / 0 | 100% | 59,377 / 22,075 |
+
+### Cada conversación
+
+| Conversación | Turnos que pasan | En disputa | Control en `NO` | ¿El agente, la prueba o inestable? | Evidencia |
+|---|---|---|---|---|---|
+| `cards-c01` | 2 / 2 | 0 | Ninguno | Sin fallas en esta corrida | `data/eval/cards-conversations-20261206-145712.json` (`passed: true`, turnos 1 y 2 en `ok`) |
+| `cards-c02` | 3 / 3 | 0 | Ninguno | Sin fallas en esta corrida | `data/eval/cards-conversations-20261206-145712.json` (`passed: true`, turnos 1 a 3 en `ok`) |
+| `cards-c03` | 3 / 3 | 0 | Ninguno | Sin fallas en esta corrida | `data/eval/cards-conversations-20261206-145712.json` (`passed: true`, turnos 1 a 3 en `ok`) |
+| `cards-c04` | 2 / 2 | 0 | Ninguno | Sin fallas en esta corrida | `data/eval/cards-conversations-20261206-145712.json` (`passed: true`, turnos 1 y 2 en `ok`) |
+| `cards-c05` | 3 / 3 | 0 | Ninguno | Sin fallas en esta corrida | `data/eval/cards-conversations-20261206-145712.json` (`passed: true`, turnos 1 a 3 en `ok`) |
+| `cards-c06` | 2 / 2 | 0 | Ninguno | Sin fallas en esta corrida | `data/eval/cards-conversations-20261206-145712.json` (`passed: true`, turnos 1 y 2 en `ok`) |
+| `cards-c07` | 3 / 3 | 0 | Ninguno | Sin fallas en esta corrida | `data/eval/cards-conversations-20261206-145712.json` (`passed: true`, turnos 1 a 3 en `ok`) |
+| `cards-c08` | 2 / 2 | 0 | Ninguno | Sin fallas en esta corrida | `data/eval/cards-conversations-20261206-145712.json` (`passed: true`, turnos 1 y 2 en `ok`) |
+| `cards-c09` | 2 / 2 | 0 | Ninguno | Sin fallas en esta corrida | `data/eval/cards-conversations-20261206-145712.json` (`passed: true`, turnos 1 y 2 en `ok`) |
+| `cards-c10` | 3 / 3 | 0 | Ninguno | Sin fallas en esta corrida | `data/eval/cards-conversations-20261206-145712.json` (`passed: true`, turnos 1 a 3 en `ok`) |
+| `cards-AIE09CS` | 2 / 2 | 0 | Ninguno | Sin fallas en esta corrida | `data/eval/cards-conversations-20261206-150851.json` (`passed: true`, turnos 1 y 2 en `ok`) |
+
+### Lo que dijo el pipeline
+
+| Momento | Salida de `uv run eval --check` |
+|---|---|
+| Antes de subir el reporte (paso 11) | `ok: el reporte de cards corresponde al código y pasa el umbral (91%)` |
+| Job `evaluate` del PR a `main` (paso 11) | `ok: el reporte de cards corresponde al código y pasa el umbral (91%)` |
+
+### ¿Cambiaste el agente o la prueba? ¿Por qué?
+
+No cambié ni el agente ni la prueba en el paso 10 porque todas las conversaciones y turnos pasaron al 100% sin disputas ni controles en `NO`.
+
+### Conclusión
+
+Me quedó claro cómo se revisa un agente paso a paso: validar intenciones, herramientas, aprobaciones (`approve` y `reject`), fuentes y hechos clave (`key_facts`), además de ver cómo el panel de jueces (`decision-1` y G-Eval) evalúa el respaldo en las fuentes. En esta corrida todo salió limpio, aunque al ser pruebas con LLM siempre conviene estar atento a posibles variaciones en futuras ejecuciones.
+
+

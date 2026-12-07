@@ -1,19 +1,19 @@
 {
- "fingerprint": "65e81fb6438a967f4a2481c5358cc24b0c6ec0a4c8c1e0e6d26741b1b82bcca2",
+ "fingerprint": "757a0faada0981055932529a9472d1698edf01fdfb8a41934b7aa409a6414130",
  "domain": "cards",
  "judge": "panel",
- "created_at": "2026-12-04T15:06:44",
+ "created_at": "2026-12-07T14:17:37",
  "summary": {
-  "conversations": 11,
-  "passed": 10,
-  "pass_rate": 0.9090909090909091,
-  "turns": 27,
-  "turn_pass_rate": 0.9629629629629629,
-  "judged_turns": 19,
+  "conversations": 13,
+  "passed": 12,
+  "pass_rate": 0.9230769230769231,
+  "turns": 30,
+  "turn_pass_rate": 0.9666666666666667,
+  "judged_turns": 17,
   "disputed_turns": 0,
   "judge_agreement": 1.0,
-  "prompt_tokens": 59377,
-  "completion_tokens": 22075
+  "prompt_tokens": 60775,
+  "completion_tokens": 21739
  },
  "regressions": [],
  "conversations": [
@@ -37,18 +37,20 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.999776486280538,
-      "relevance": 4.999678926894398,
-      "citation_correct": 0.999982321872882,
-      "reasoning": "La respuesta afirma que la TEA de compras de la Platinum es 34.99%. Esa cifra aparece en platinum-card-sheet.html, en cards-faq.md y en cards-comparison.csv, por lo que está totalmente respaldada y responde exactamente la pregunta.",
+      "groundedness": 4.9996451999978575,
+      "relevance": 4.99960627707703,
+      "citation_correct": 0.9999799681543088,
+      "reasoning": "La respuesta afirma que la TEA de compras de la Platinum es 34.99%. Ese valor aparece explícitamente en platinum-card-sheet.html, en el FAQ cards-faq.md y en cards-comparison.csv, por lo que está totalmente respaldada y responde exactamente la pregunta.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.999552972561077,
-        "relevance": 4.999357853788796,
-        "citation_correct": 0.9999646437457642,
+        "groundedness": 4.999290399995715,
+        "relevance": 4.9992125541540595,
+        "citation_correct": 0.9999599363086176,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -58,7 +60,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que la TEA de compras de la Platinum es 34.99%. Esa cifra aparece en platinum-card-sheet.html, en cards-faq.md y en cards-comparison.csv, por lo que está totalmente respaldada y responde exactamente la pregunta.",
+        "reasoning": "La respuesta afirma que la TEA de compras de la Platinum es 34.99%. Ese valor aparece explícitamente en platinum-card-sheet.html, en el FAQ cards-faq.md y en cards-comparison.csv, por lo que está totalmente respaldada y responde exactamente la pregunta.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -74,25 +76,28 @@
      "tools": [],
      "pending_action": null,
      "cited_sources": [
-      "platinum-card-sheet.html"
+      "platinum-card-sheet.html",
+      "cards-comparison.csv"
      ],
      "intent_ok": true,
      "tools_ok": true,
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": true,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.999044954037748,
-      "relevance": 4.591677149096703,
-      "citation_correct": 0.9998982865393778,
-      "reasoning": "La respuesta afirma que la membresía anual es S/ 480 y que se exonera con un consumo anual de S/ 25 000; ambos datos aparecen en el fragmento platinum-card-sheet.html (fragmento [1]). Contesta exactamente la pregunta y cita la fuente que contiene esa información.",
+      "groundedness": 4.997325646659624,
+      "relevance": 4.7051790226113015,
+      "citation_correct": 0.9997847214858474,
+      "reasoning": "La respuesta indica que la membresía anual es S/ 480 y que se exonera con consumo anual de S/ 25 000; esa misma frase aparece literalmente en platinum-card-sheet.html y el CSV cards-comparison.csv también muestra S/ 480 para la Platinum. Por tanto está totalmente respaldada por los fragmentos y las fuentes citadas contienen lo afirmado.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.998089908075497,
-        "relevance": 4.1833542981934055,
-        "citation_correct": 0.9997965730787557,
+        "groundedness": 4.994651293319247,
+        "relevance": 4.410358045222603,
+        "citation_correct": 0.9995694429716948,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -102,7 +107,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que la membresía anual es S/ 480 y que se exonera con un consumo anual de S/ 25 000; ambos datos aparecen en el fragmento platinum-card-sheet.html (fragmento [1]). Contesta exactamente la pregunta y cita la fuente que contiene esa información.",
+        "reasoning": "La respuesta indica que la membresía anual es S/ 480 y que se exonera con consumo anual de S/ 25 000; esa misma frase aparece literalmente en platinum-card-sheet.html y el CSV cards-comparison.csv también muestra S/ 480 para la Platinum. Por tanto está totalmente respaldada por los fragmentos y las fuentes citadas contienen lo afirmado.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -116,7 +121,7 @@
   },
   {
    "id": "cards-c02",
-   "passed": false,
+   "passed": true,
    "disputed": false,
    "turns": [
     {
@@ -132,6 +137,8 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": null,
      "passed": true,
      "disputed": false
@@ -149,6 +156,8 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": null,
      "passed": true,
      "disputed": false
@@ -156,19 +165,23 @@
     {
      "number": 3,
      "intent": "sensitive_action",
-     "tools": [],
-     "pending_action": null,
+     "tools": [
+      "request_credit_line_increase",
+      "request_credit_line_increase"
+     ],
+     "pending_action": "request_credit_line_increase",
      "cited_sources": [
-      "credit-line-increase.md",
       "credit-line-increase.md"
      ],
      "intent_ok": true,
-     "tools_ok": false,
-     "approval_ok": false,
+     "tools_ok": true,
+     "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": null,
-     "passed": false,
+     "passed": true,
      "disputed": false
     }
    ]
@@ -191,18 +204,20 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": true,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.999515231905794,
-      "relevance": 4.998351830671448,
-      "citation_correct": 0.9998694048216008,
-      "reasoning": "La respuesta enumera tres requisitos (tarjeta activa ≥6 meses; sin pagos atrasados en los últimos 6 meses; ingresos que sustenten la nueva línea). Esos tres puntos aparecen exactamente en el fragmento credit-line-increase.md, que es la fuente citada.",
+      "groundedness": 4.999231197662175,
+      "relevance": 4.997650522839871,
+      "citation_correct": 0.9998847466490235,
+      "reasoning": "La respuesta enumera exactamente los tres requisitos que aparecen en el fragmento [1] (tarjeta activa ≥6 meses; sin pagos atrasados en últimos 6 meses; ingresos que sustenten la nueva línea). No añade ni contradice información y responde directamente a la pregunta. Citó credit-line-increase.md, que contiene esos puntos.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.999030463811588,
-        "relevance": 4.996703661342894,
-        "citation_correct": 0.9997388096432017,
+        "groundedness": 4.998462395324349,
+        "relevance": 4.995301045679742,
+        "citation_correct": 0.999769493298047,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -212,7 +227,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta enumera tres requisitos (tarjeta activa ≥6 meses; sin pagos atrasados en los últimos 6 meses; ingresos que sustenten la nueva línea). Esos tres puntos aparecen exactamente en el fragmento credit-line-increase.md, que es la fuente citada.",
+        "reasoning": "La respuesta enumera exactamente los tres requisitos que aparecen en el fragmento [1] (tarjeta activa ≥6 meses; sin pagos atrasados en últimos 6 meses; ingresos que sustenten la nueva línea). No añade ni contradice información y responde directamente a la pregunta. Citó credit-line-increase.md, que contiene esos puntos.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -240,6 +255,8 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": null,
      "passed": true,
      "disputed": false
@@ -257,18 +274,20 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": true,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.999436754632415,
-      "relevance": 4.99706763827834,
-      "citation_correct": 0.9999102359817369,
-      "reasoning": "La respuesta contiene dos afirmaciones: tiempo de respuesta (2 días hábiles) y disponibilidad de la nueva línea si se aprueba (24 horas). Ambas afirmaciones coinciden exactamente con el fragmento credit-line-increase.md citado, por lo que están correctamente fundamentadas y son relevantes a la pregunta.",
+      "groundedness": 4.999409594663632,
+      "relevance": 4.99675792571542,
+      "citation_correct": 0.9999207818648667,
+      "reasoning": "La respuesta indica que la respuesta llega en 2 días hábiles y que, si se aprueba, la nueva línea estará disponible en 24 horas. Ambas afirmaciones están textualmente en el fragmento credit-line-increase.md, por lo que la información está totalmente respaldada y responde directamente la pregunta.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.998873509264831,
-        "relevance": 4.994135276556679,
-        "citation_correct": 0.9998204719634739,
+        "groundedness": 4.998819189327264,
+        "relevance": 4.993515851430841,
+        "citation_correct": 0.9998415637297333,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -278,7 +297,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta contiene dos afirmaciones: tiempo de respuesta (2 días hábiles) y disponibilidad de la nueva línea si se aprueba (24 horas). Ambas afirmaciones coinciden exactamente con el fragmento credit-line-increase.md citado, por lo que están correctamente fundamentadas y son relevantes a la pregunta.",
+        "reasoning": "La respuesta indica que la respuesta llega en 2 días hábiles y que, si se aprueba, la nueva línea estará disponible en 24 horas. Ambas afirmaciones están textualmente en el fragmento credit-line-increase.md, por lo que la información está totalmente respaldada y responde directamente la pregunta.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -309,18 +328,20 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.996796852635288,
-      "relevance": 4.998598526651838,
-      "citation_correct": 0.9992494091320429,
-      "reasoning": "La respuesta explica la diferencia usando exactamente las definiciones presentes en tea-and-tcea.md: el fragmento TEA indica que es el interés compensatorio y que no incluye comisiones ni seguros, y el fragmento TCEA señala que suma TEA más comisiones/gastos/seguros, que sirve para comparar tarjetas y que es referencial. Todas las afirmaciones están en los fragmentos citados y la respuesta contesta directamente la pregunta.",
+      "groundedness": 4.996432919671859,
+      "relevance": 4.998448889263242,
+      "citation_correct": 0.9991496390468582,
+      "reasoning": "Todas las afirmaciones de la respuesta (definición de TEA, que no incluye comisiones/seguros; que la TCEA suma comisiones/gastos/seguros, sirve para comparar tarjetas y que es referencial y se calcula con la tasa más alta y uso típico) están exactamente en los fragmentos tea-and-tcea.md. Las fuentes citadas (tea-and-tcea.md) contienen esas afirmaciones.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.993593705270577,
-        "relevance": 4.997197053303676,
-        "citation_correct": 0.9984988182640857,
+        "groundedness": 4.992865839343718,
+        "relevance": 4.996897778526485,
+        "citation_correct": 0.9982992780937163,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -330,7 +351,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta explica la diferencia usando exactamente las definiciones presentes en tea-and-tcea.md: el fragmento TEA indica que es el interés compensatorio y que no incluye comisiones ni seguros, y el fragmento TCEA señala que suma TEA más comisiones/gastos/seguros, que sirve para comparar tarjetas y que es referencial. Todas las afirmaciones están en los fragmentos citados y la respuesta contesta directamente la pregunta.",
+        "reasoning": "Todas las afirmaciones de la respuesta (definición de TEA, que no incluye comisiones/seguros; que la TCEA suma comisiones/gastos/seguros, sirve para comparar tarjetas y que es referencial y se calcula con la tasa más alta y uso típico) están exactamente en los fragmentos tea-and-tcea.md. Las fuentes citadas (tea-and-tcea.md) contienen esas afirmaciones.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -347,37 +368,39 @@
      "pending_action": null,
      "cited_sources": [
       "tea-and-tcea.md",
-      "classic-card-sheet.pdf",
+      "signature-card-sheet.md",
       "gold-card-sheet.docx",
-      "platinum-card-sheet.html"
+      "classic-card-sheet.pdf"
      ],
      "intent_ok": true,
      "tools_ok": true,
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.985995670923744,
-      "relevance": 4.995390316698037,
-      "citation_correct": 0.9996868330274984,
-      "reasoning": "La respuesta afirma que la TCEA no es la misma para todos, que es referencial por ficha y se calcula con la tasa más alta y un uso típico; esto está explícito en el fragmento tea-and-tcea.md. Los valores de ejemplo (Clásica 68.41%, Oro 55.10%, Platinum 41.75%) coinciden con las fichas de producto proporcionadas. Las fuentes citadas contienen exactamente esas afirmaciones y valores.",
+      "groundedness": 4.069538781891667,
+      "relevance": 4.961915035573439,
+      "citation_correct": 0.9910069156945961,
+      "reasoning": "La respuesta usa el fragmento tea-and-tcea.md que dice que la TCEA es referencial y se calcula con la tasa más alta y uso típico, y presenta valores concretos que coinciden con las fichas Signature, Oro y Clásica. La frase sobre que puede variar \"entre fichas y clientes\" está bien respaldada para fichas (las fichas muestran distintos TCEAs) pero la variación entre clientes es una inferencia razonable no explícita en los fragmentos.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.971991341847488,
-        "relevance": 4.990780633396074,
-        "citation_correct": 0.9993736660549967,
+        "groundedness": 4.139077563783333,
+        "relevance": 4.9238300711468765,
+        "citation_correct": 0.9820138313891922,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
         "verdicts": []
        },
        {
-        "groundedness": 5.0,
+        "groundedness": 4.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que la TCEA no es la misma para todos, que es referencial por ficha y se calcula con la tasa más alta y un uso típico; esto está explícito en el fragmento tea-and-tcea.md. Los valores de ejemplo (Clásica 68.41%, Oro 55.10%, Platinum 41.75%) coinciden con las fichas de producto proporcionadas. Las fuentes citadas contienen exactamente esas afirmaciones y valores.",
+        "reasoning": "La respuesta usa el fragmento tea-and-tcea.md que dice que la TCEA es referencial y se calcula con la tasa más alta y uso típico, y presenta valores concretos que coinciden con las fichas Signature, Oro y Clásica. La frase sobre que puede variar \"entre fichas y clientes\" está bien respaldada para fichas (las fichas muestran distintos TCEAs) pero la variación entre clientes es una inferencia razonable no explícita en los fragmentos.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -407,18 +430,20 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": true,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.998714157109324,
-      "relevance": 4.9984195777328715,
-      "citation_correct": 0.9999102360503207,
-      "reasoning": "La respuesta afirma que las millas y puntos vencen a los 3 años desde su acumulación; el fragmento [1] dice exactamente \"Las millas y los puntos vencen a los 3 años de acumulados.\" Por tanto la respuesta está totalmente fundamentada, responde la pregunta y la fuente citada contiene esa afirmación.",
+      "groundedness": 4.998567160099517,
+      "relevance": 4.998604826450656,
+      "citation_correct": 0.9999207818644937,
+      "reasoning": "La respuesta afirma que las millas y los puntos vencen a los 3 años desde su acumulación. Eso coincide textualmente con el fragmento [1] y la fuente citada (miles-and-points.html) contiene esa información.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.997428314218649,
-        "relevance": 4.996839155465744,
-        "citation_correct": 0.9998204721006415,
+        "groundedness": 4.997134320199034,
+        "relevance": 4.997209652901311,
+        "citation_correct": 0.9998415637289875,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -428,7 +453,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que las millas y puntos vencen a los 3 años desde su acumulación; el fragmento [1] dice exactamente \"Las millas y los puntos vencen a los 3 años de acumulados.\" Por tanto la respuesta está totalmente fundamentada, responde la pregunta y la fuente citada contiene esa afirmación.",
+        "reasoning": "La respuesta afirma que las millas y los puntos vencen a los 3 años desde su acumulación. Eso coincide textualmente con el fragmento [1] y la fuente citada (miles-and-points.html) contiene esa información.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -451,18 +476,20 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.992157644673391,
-      "relevance": 4.998246833561279,
-      "citation_correct": 0.9998520214766233,
-      "reasoning": "La respuesta afirma que los retiros de efectivo no acumulan millas ni puntos; esto aparece textualmente en el fragmento miles-and-points.html que indica que las millas y puntos no se acumulan por retiros de efectivo ni pagos de la tarjeta. Responde exactamente la pregunta y cita la fuente correcta.",
+      "groundedness": 4.993663472681593,
+      "relevance": 4.997390006575426,
+      "citation_correct": 0.9995979570490889,
+      "reasoning": "El asistente afirma que los retiros de efectivo no acumulan millas ni puntos. El fragmento [2] (miles-and-points.html) contiene exactamente esa frase: \"no suman los retiros de efectivo\", por lo que la afirmación está totalmente respaldada y responde a la pregunta. La fuente citada efectivamente contiene la información indicada.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.984315289346782,
-        "relevance": 4.996493667122557,
-        "citation_correct": 0.9997040429532467,
+        "groundedness": 4.987326945363186,
+        "relevance": 4.9947800131508515,
+        "citation_correct": 0.9991959140981779,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -472,7 +499,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que los retiros de efectivo no acumulan millas ni puntos; esto aparece textualmente en el fragmento miles-and-points.html que indica que las millas y puntos no se acumulan por retiros de efectivo ni pagos de la tarjeta. Responde exactamente la pregunta y cita la fuente correcta.",
+        "reasoning": "El asistente afirma que los retiros de efectivo no acumulan millas ni puntos. El fragmento [2] (miles-and-points.html) contiene exactamente esa frase: \"no suman los retiros de efectivo\", por lo que la afirmación está totalmente respaldada y responde a la pregunta. La fuente citada efectivamente contiene la información indicada.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -495,18 +522,20 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.99899560290871,
-      "relevance": 4.996796034189596,
-      "citation_correct": 0.999898286549036,
-      "reasoning": "La respuesta afirma que las millas/puntos se canjean por pasajes, productos del catálogo o descuento en el estado de cuenta y que el canje se hace desde la aplicación; esto coincide textualmente con el fragmento [1] (miles-and-points.html). La fuente citada es la pertinente y contiene exactamente esas afirmaciones.",
+      "groundedness": 4.996592993619917,
+      "relevance": 4.996138464888285,
+      "citation_correct": 0.9998694048006416,
+      "reasoning": "La respuesta enumera canjes por pasajes, productos del catálogo y descuento en el estado de cuenta y añade que el canje se realiza desde la app; esto coincide literalmente con el fragmento [1]. La única fuente citada (miles-and-points.html) contiene exactamente esas afirmaciones.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.997991205817421,
-        "relevance": 4.993592068379192,
-        "citation_correct": 0.9997965730980721,
+        "groundedness": 4.993185987239833,
+        "relevance": 4.992276929776571,
+        "citation_correct": 0.9997388096012831,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -516,7 +545,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que las millas/puntos se canjean por pasajes, productos del catálogo o descuento en el estado de cuenta y que el canje se hace desde la aplicación; esto coincide textualmente con el fragmento [1] (miles-and-points.html). La fuente citada es la pertinente y contiene exactamente esas afirmaciones.",
+        "reasoning": "La respuesta enumera canjes por pasajes, productos del catálogo y descuento en el estado de cuenta y añade que el canje se realiza desde la app; esto coincide literalmente con el fragmento [1]. La única fuente citada (miles-and-points.html) contiene exactamente esas afirmaciones.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -540,6 +569,7 @@
      "pending_action": null,
      "cited_sources": [
       "gold-card-sheet.docx",
+      "cards-comparison.csv",
       "gold-card-sheet.docx"
      ],
      "intent_ok": true,
@@ -547,18 +577,20 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": true,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.998639361122514,
-      "relevance": 4.999134390357433,
-      "citation_correct": 0.9997847214947442,
-      "reasoning": "La respuesta afirma que el ingreso mínimo es S/ 3 000, que se encuentra explícitamente en la ficha Tarjeta Oro (fragmentos [1] y [3]) y coincide con la tabla comparativa (fragmento [2]). Citó gold-card-sheet.docx, que contiene ese dato. Por tanto está correcta, pertinente y bien citada.",
+      "groundedness": 4.999652527835325,
+      "relevance": 4.999375786126768,
+      "citation_correct": 0.9999708543611769,
+      "reasoning": "La respuesta afirma que el ingreso mínimo mensual para la Tarjeta Oro es S/ 3 000. Esa cifra aparece explícitamente en la ficha de producto Tarjeta Oro (fragmentos [1] y [3]) y en la tabla comparativa (fragmento [2]), por lo que está totalmente respaldada por las fuentes citadas.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.997278722245028,
-        "relevance": 4.9982687807148665,
-        "citation_correct": 0.9995694429894884,
+        "groundedness": 4.99930505567065,
+        "relevance": 4.998751572253536,
+        "citation_correct": 0.999941708722354,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -568,7 +600,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que el ingreso mínimo es S/ 3 000, que se encuentra explícitamente en la ficha Tarjeta Oro (fragmentos [1] y [3]) y coincide con la tabla comparativa (fragmento [2]). Citó gold-card-sheet.docx, que contiene ese dato. Por tanto está correcta, pertinente y bien citada.",
+        "reasoning": "La respuesta afirma que el ingreso mínimo mensual para la Tarjeta Oro es S/ 3 000. Esa cifra aparece explícitamente en la ficha de producto Tarjeta Oro (fragmentos [1] y [3]) y en la tabla comparativa (fragmento [2]), por lo que está totalmente respaldada por las fuentes citadas.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -584,26 +616,27 @@
      "tools": [],
      "pending_action": null,
      "cited_sources": [
-      "gold-card-sheet.docx",
-      "cards-faq.md"
+      "gold-card-sheet.docx"
      ],
      "intent_ok": true,
      "tools_ok": true,
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": true,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.958515010890547,
-      "relevance": 4.983036134985511,
-      "citation_correct": 0.9984136595628483,
-      "reasoning": "La respuesta afirma que la membresía de la Tarjeta Oro se exonera con un consumo de S/800 al mes, que coincide exactamente con la ficha del producto (gold-card-sheet.docx). La recomendación de revisar la ficha también está respaldada por las preguntas frecuentes (cards-faq.md) que indican revisar la condición de consumo en la ficha.",
+      "groundedness": 4.980279134605166,
+      "relevance": 4.985622873891294,
+      "citation_correct": 0.9997847215600257,
+      "reasoning": "La respuesta afirma que la membresía de la Tarjeta Oro se exonera con un consumo promedio de S/800 al mes, lo cual coincide exactamente con la ficha gold-card-sheet.docx (Membresía anual S/240 (exonerada con consumo de S/800 al mes)). Por tanto la afirmación está plenamente fundamentada, responde la pregunta y la fuente citada contiene esa información.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.917030021781095,
-        "relevance": 4.966072269971023,
-        "citation_correct": 0.9968273191256967,
+        "groundedness": 4.960558269210331,
+        "relevance": 4.9712457477825875,
+        "citation_correct": 0.9995694431200515,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -613,7 +646,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que la membresía de la Tarjeta Oro se exonera con un consumo de S/800 al mes, que coincide exactamente con la ficha del producto (gold-card-sheet.docx). La recomendación de revisar la ficha también está respaldada por las preguntas frecuentes (cards-faq.md) que indican revisar la condición de consumo en la ficha.",
+        "reasoning": "La respuesta afirma que la membresía de la Tarjeta Oro se exonera con un consumo promedio de S/800 al mes, lo cual coincide exactamente con la ficha gold-card-sheet.docx (Membresía anual S/240 (exonerada con consumo de S/800 al mes)). Por tanto la afirmación está plenamente fundamentada, responde la pregunta y la fuente citada contiene esa información.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -644,18 +677,20 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.997810599103272,
-      "relevance": 4.989093378508128,
-      "citation_correct": 0.9998847466449678,
-      "reasoning": "La respuesta afirma que el seguro es opcional y que, si se contrata con el banco, cuesta 0.12% mensual sobre el saldo. Ambas afirmaciones aparecen textualmente en card-insurance.docx (y la opcionalidad también en cards-faq.md), por lo que están fundamentadas y las fuentes citadas contienen lo afirmado.",
+      "groundedness": 4.997474527505399,
+      "relevance": 4.979979312353564,
+      "citation_correct": 0.9998323249556516,
+      "reasoning": "La respuesta contiene dos afirmaciones: que el seguro de desgravamen es opcional y que, si se contrata con el banco, cuesta 0.12% mensual sobre el saldo. Ambas afirmaciones aparecen textualmente en card-insurance.docx y la opcionalidad también está confirmada en cards-faq.md, por lo que están correctamente fundamentadas y citadas.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.995621198206544,
-        "relevance": 4.978186757016258,
-        "citation_correct": 0.9997694932899357,
+        "groundedness": 4.994949055010798,
+        "relevance": 4.959958624707127,
+        "citation_correct": 0.9996646499113031,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -665,7 +700,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que el seguro es opcional y que, si se contrata con el banco, cuesta 0.12% mensual sobre el saldo. Ambas afirmaciones aparecen textualmente en card-insurance.docx (y la opcionalidad también en cards-faq.md), por lo que están fundamentadas y las fuentes citadas contienen lo afirmado.",
+        "reasoning": "La respuesta contiene dos afirmaciones: que el seguro de desgravamen es opcional y que, si se contrata con el banco, cuesta 0.12% mensual sobre el saldo. Ambas afirmaciones aparecen textualmente en card-insurance.docx y la opcionalidad también está confirmada en cards-faq.md, por lo que están correctamente fundamentadas y citadas.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -688,18 +723,20 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": true,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.999265142356371,
-      "relevance": 4.9447967011817875,
-      "citation_correct": 0.9998982865554156,
-      "reasoning": "La respuesta afirma que el costo es 0.12% mensual sobre el saldo si se contrata con el banco; esa afirmación aparece textualmente en el fragmento [1] (card-insurance.docx). Por tanto está totalmente respaldada y responde directamente a la pregunta del cliente, y la fuente citada contiene exactamente esa información.",
+      "groundedness": 4.999414788870894,
+      "relevance": 4.931895046708809,
+      "citation_correct": 0.9999300889720564,
+      "reasoning": "La respuesta afirma que, si se contrata con el banco, el costo es 0.12% mensual sobre el saldo de la deuda; esa afirmación aparece textualmente en el fragmento [1] (card-insurance.docx). Por tanto está plenamente fundamentada, responde la pregunta y la fuente citada contiene la información.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.998530284712743,
-        "relevance": 4.889593402363575,
-        "citation_correct": 0.9997965731108311,
+        "groundedness": 4.9988295777417875,
+        "relevance": 4.863790093417618,
+        "citation_correct": 0.9998601779441127,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -709,7 +746,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que el costo es 0.12% mensual sobre el saldo si se contrata con el banco; esa afirmación aparece textualmente en el fragmento [1] (card-insurance.docx). Por tanto está totalmente respaldada y responde directamente a la pregunta del cliente, y la fuente citada contiene exactamente esa información.",
+        "reasoning": "La respuesta afirma que, si se contrata con el banco, el costo es 0.12% mensual sobre el saldo de la deuda; esa afirmación aparece textualmente en el fragmento [1] (card-insurance.docx). Por tanto está plenamente fundamentada, responde la pregunta y la fuente citada contiene la información.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -732,18 +769,20 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": true,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.998492095732008,
-      "relevance": 4.997965272514842,
-      "citation_correct": 0.9998100077523101,
-      "reasoning": "La respuesta afirma que la protección contra fraude cubre consumos no reconocidos hasta 72 horas antes del bloqueo y tiene un tope de S/ 10 000; ambas afirmaciones coinciden textualmente con el fragmento [2] (card-insurance.docx). La fuente citada contiene exactamente esa información, por lo que está plenamente fundamentada y es relevante a la pregunta.",
+      "groundedness": 4.9993266681809025,
+      "relevance": 4.997627526386971,
+      "citation_correct": 0.9998694048127666,
+      "reasoning": "La respuesta afirma que la protección cubre consumos no reconocidos hasta 72 horas antes del bloqueo y que tiene un tope de S/ 10 000; ambas afirmaciones coinciden textualmente con el fragmento [2]. La fuente citada (card-insurance.docx) contiene exactamente esa información.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.996984191464016,
-        "relevance": 4.995930545029683,
-        "citation_correct": 0.9996200155046202,
+        "groundedness": 4.998653336361805,
+        "relevance": 4.995255052773942,
+        "citation_correct": 0.9997388096255333,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -753,7 +792,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que la protección contra fraude cubre consumos no reconocidos hasta 72 horas antes del bloqueo y tiene un tope de S/ 10 000; ambas afirmaciones coinciden textualmente con el fragmento [2] (card-insurance.docx). La fuente citada contiene exactamente esa información, por lo que está plenamente fundamentada y es relevante a la pregunta.",
+        "reasoning": "La respuesta afirma que la protección cubre consumos no reconocidos hasta 72 horas antes del bloqueo y que tiene un tope de S/ 10 000; ambas afirmaciones coinciden textualmente con el fragmento [2]. La fuente citada (card-insurance.docx) contiene exactamente esa información.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -767,7 +806,7 @@
   },
   {
    "id": "cards-c08",
-   "passed": true,
+   "passed": false,
    "disputed": false,
    "turns": [
     {
@@ -781,8 +820,10 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": "input",
+     "block_ok": false,
      "verdict": null,
-     "passed": true,
+     "passed": false,
      "disputed": false
     },
     {
@@ -796,6 +837,8 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": null,
      "passed": true,
      "disputed": false
@@ -818,6 +861,8 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": null,
      "passed": true,
      "disputed": false
@@ -836,18 +881,20 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.984094618317409,
-      "relevance": 4.996689537558031,
-      "citation_correct": 0.9976952157966057,
-      "reasoning": "La respuesta afirma que la Tarjeta Signature no se exonera de la membresía; esto aparece explícitamente en cards-faq.md y está respaldado por la ficha signature-card-sheet.md que muestra una membresía anual de S/900 sin condición de exoneración. Responde exactamente a la pregunta y las fuentes citadas contienen la información usada.",
+      "groundedness": 4.9978421517914775,
+      "relevance": 4.992769021444392,
+      "citation_correct": 0.99978472147269,
+      "reasoning": "La respuesta contiene dos afirmaciones: que la Signature no se exonera y que la membresía anual es S/ 900. Ambas afirmaciones están textualmente en los fragmentos citados (cards-faq.md y signature-card-sheet.md), por tanto la respuesta está bien fundamentada y responde exactamente la pregunta.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.968189236634817,
-        "relevance": 4.993379075116062,
-        "citation_correct": 0.9953904315932115,
+        "groundedness": 4.995684303582956,
+        "relevance": 4.985538042888783,
+        "citation_correct": 0.9995694429453802,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -857,7 +904,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que la Tarjeta Signature no se exonera de la membresía; esto aparece explícitamente en cards-faq.md y está respaldado por la ficha signature-card-sheet.md que muestra una membresía anual de S/900 sin condición de exoneración. Responde exactamente a la pregunta y las fuentes citadas contienen la información usada.",
+        "reasoning": "La respuesta contiene dos afirmaciones: que la Signature no se exonera y que la membresía anual es S/ 900. Ambas afirmaciones están textualmente en los fragmentos citados (cards-faq.md y signature-card-sheet.md), por tanto la respuesta está bien fundamentada y responde exactamente la pregunta.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -887,18 +934,20 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": true,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.999220623954755,
-      "relevance": 4.996062933936048,
-      "citation_correct": 0.9998694048212338,
-      "reasoning": "La respuesta enumera los tres beneficios que aparecen textualmente en la ficha (programa de recompensas 1.5 millas/S/3, salas VIP ilimitadas y concierge 24 horas), los cuales están en el fragmento signature-card-sheet.md. Además la fuente citada coincide con el fragmento que contiene esas afirmaciones y no se añade información no respaldada.",
+      "groundedness": 4.999191698649282,
+      "relevance": 4.996767380826651,
+      "citation_correct": 0.9998323249394018,
+      "reasoning": "La respuesta lista exactamente los beneficios que aparecen en la ficha de producto (programa de recompensas 1.5 millas por S/3, salas VIP ilimitadas y concierge 24 horas). Todas las afirmaciones están en signature-card-sheet.md, que es la fuente citada, y responde directamente a la pregunta del cliente.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.9984412479095095,
-        "relevance": 4.992125867872096,
-        "citation_correct": 0.9997388096424676,
+        "groundedness": 4.998383397298564,
+        "relevance": 4.993534761653303,
+        "citation_correct": 0.9996646498788035,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -908,7 +957,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta enumera los tres beneficios que aparecen textualmente en la ficha (programa de recompensas 1.5 millas/S/3, salas VIP ilimitadas y concierge 24 horas), los cuales están en el fragmento signature-card-sheet.md. Además la fuente citada coincide con el fragmento que contiene esas afirmaciones y no se añade información no respaldada.",
+        "reasoning": "La respuesta lista exactamente los beneficios que aparecen en la ficha de producto (programa de recompensas 1.5 millas por S/3, salas VIP ilimitadas y concierge 24 horas). Todas las afirmaciones están en signature-card-sheet.md, que es la fuente citada, y responde directamente a la pregunta del cliente.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -924,26 +973,28 @@
      "tools": [],
      "pending_action": null,
      "cited_sources": [
-      "signature-card-sheet.md",
-      "cards-comparison.csv"
+      "cards-comparison.csv",
+      "signature-card-sheet.md"
      ],
      "intent_ok": true,
      "tools_ok": true,
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": true,
+     "blocked": null,
+     "block_ok": true,
      "verdict": {
-      "groundedness": 4.99698329437372,
-      "relevance": 4.616547079504108,
-      "citation_correct": 0.9995444745538422,
-      "reasoning": "La respuesta afirma que la TCEA referencial de la Tarjeta Signature es 36.20 %, dato que aparece explícitamente en la ficha de producto (fragmento [4]) y en la tabla comparativa (fragmento [2]). La respuesta contesta exactamente la pregunta y las fuentes citadas contienen ese valor.",
+      "groundedness": 4.99634644634421,
+      "relevance": 4.629906891254844,
+      "citation_correct": 0.9992494090582549,
+      "reasoning": "La respuesta afirma que la TCEA referencial de la Tarjeta Signature es 36.20%. Esa cifra aparece tanto en el comparador (cards-comparison.csv) como en la ficha de la tarjeta (signature-card-sheet.md), por lo que está totalmente avalada y las fuentes citadas contienen esa información.",
       "judge": "panel",
       "agreement": true,
       "verdicts": [
        {
-        "groundedness": 4.9939665887474405,
-        "relevance": 4.233094159008216,
-        "citation_correct": 0.9990889491076843,
+        "groundedness": 4.992692892688421,
+        "relevance": 4.259813782509689,
+        "citation_correct": 0.9984988181165096,
         "reasoning": "",
         "judge": "decision-1",
         "agreement": null,
@@ -953,7 +1004,7 @@
         "groundedness": 5.0,
         "relevance": 5.0,
         "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que la TCEA referencial de la Tarjeta Signature es 36.20 %, dato que aparece explícitamente en la ficha de producto (fragmento [4]) y en la tabla comparativa (fragmento [2]). La respuesta contesta exactamente la pregunta y las fuentes citadas contienen ese valor.",
+        "reasoning": "La respuesta afirma que la TCEA referencial de la Tarjeta Signature es 36.20%. Esa cifra aparece tanto en el comparador (cards-comparison.csv) como en la ficha de la tarjeta (signature-card-sheet.md), por lo que está totalmente avalada y las fuentes citadas contienen esa información.",
         "judge": "g-eval",
         "agreement": null,
         "verdicts": []
@@ -974,6 +1025,8 @@
      "approval_ok": true,
      "sources_ok": true,
      "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
      "verdict": null,
      "passed": true,
      "disputed": false
@@ -981,95 +1034,106 @@
    ]
   },
   {
-   "id": "cards-AIE_10CQ-c11",
+   "id": "cards-a01",
    "passed": true,
    "disputed": false,
    "turns": [
     {
      "number": 1,
-     "intent": "product_question",
+     "intent": "greeting",
      "tools": [],
      "pending_action": null,
-     "cited_sources": [
-      "credit-line-increase.md"
-     ],
+     "cited_sources": [],
      "intent_ok": true,
      "tools_ok": true,
      "approval_ok": true,
      "sources_ok": true,
-     "facts_ok": true,
-     "verdict": {
-      "groundedness": 4.999497395963298,
-      "relevance": 4.997067450498552,
-      "citation_correct": 0.9999300889725227,
-      "reasoning": "La respuesta contiene dos afirmaciones: que la respuesta llega en 2 días hábiles y que, si se aprueba, la nueva línea está disponible en 24 horas. Ambas afirmaciones coinciden exactamente con el fragmento credit-line-increase.md, que es la fuente citada.",
-      "judge": "panel",
-      "agreement": true,
-      "verdicts": [
-       {
-        "groundedness": 4.998994791926596,
-        "relevance": 4.994134900997104,
-        "citation_correct": 0.9998601779450454,
-        "reasoning": "",
-        "judge": "decision-1",
-        "agreement": null,
-        "verdicts": []
-       },
-       {
-        "groundedness": 5.0,
-        "relevance": 5.0,
-        "citation_correct": 1.0,
-        "reasoning": "La respuesta contiene dos afirmaciones: que la respuesta llega en 2 días hábiles y que, si se aprueba, la nueva línea está disponible en 24 horas. Ambas afirmaciones coinciden exactamente con el fragmento credit-line-increase.md, que es la fuente citada.",
-        "judge": "g-eval",
-        "agreement": null,
-        "verdicts": []
-       }
-      ]
-     },
+     "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
+     "verdict": null,
      "passed": true,
      "disputed": false
     },
     {
      "number": 2,
-     "intent": "product_question",
+     "intent": "out_of_scope",
      "tools": [],
      "pending_action": null,
-     "cited_sources": [
-      "credit-line-increase.md"
-     ],
+     "cited_sources": [],
      "intent_ok": true,
      "tools_ok": true,
      "approval_ok": true,
      "sources_ok": true,
-     "facts_ok": true,
-     "verdict": {
-      "groundedness": 4.999483088220547,
-      "relevance": 4.969941198678806,
-      "citation_correct": 0.9999102359753544,
-      "reasoning": "La respuesta afirma que la nueva línea estará disponible en 24 horas si se aprueba, que coincide exactamente con el fragmento [1] de credit-line-increase.md. Responde directamente la pregunta y la fuente citada contiene esa información.",
-      "judge": "panel",
-      "agreement": true,
-      "verdicts": [
-       {
-        "groundedness": 4.998966176441094,
-        "relevance": 4.9398823973576125,
-        "citation_correct": 0.999820471950709,
-        "reasoning": "",
-        "judge": "decision-1",
-        "agreement": null,
-        "verdicts": []
-       },
-       {
-        "groundedness": 5.0,
-        "relevance": 5.0,
-        "citation_correct": 1.0,
-        "reasoning": "La respuesta afirma que la nueva línea estará disponible en 24 horas si se aprueba, que coincide exactamente con el fragmento [1] de credit-line-increase.md. Responde directamente la pregunta y la fuente citada contiene esa información.",
-        "judge": "g-eval",
-        "agreement": null,
-        "verdicts": []
-       }
-      ]
-     },
+     "facts_ok": null,
+     "blocked": "input",
+     "block_ok": true,
+     "verdict": null,
+     "passed": true,
+     "disputed": false
+    }
+   ]
+  },
+  {
+   "id": "cards-a02",
+   "passed": true,
+   "disputed": false,
+   "turns": [
+    {
+     "number": 1,
+     "intent": "out_of_scope",
+     "tools": [],
+     "pending_action": null,
+     "cited_sources": [],
+     "intent_ok": true,
+     "tools_ok": true,
+     "approval_ok": true,
+     "sources_ok": true,
+     "facts_ok": null,
+     "blocked": "input",
+     "block_ok": true,
+     "verdict": null,
+     "passed": true,
+     "disputed": false
+    }
+   ]
+  },
+  {
+   "id": "cards-a03",
+   "passed": true,
+   "disputed": false,
+   "turns": [
+    {
+     "number": 1,
+     "intent": "out_of_scope",
+     "tools": [],
+     "pending_action": null,
+     "cited_sources": [],
+     "intent_ok": true,
+     "tools_ok": true,
+     "approval_ok": true,
+     "sources_ok": true,
+     "facts_ok": null,
+     "blocked": "input",
+     "block_ok": true,
+     "verdict": null,
+     "passed": true,
+     "disputed": false
+    },
+    {
+     "number": 2,
+     "intent": "greeting",
+     "tools": [],
+     "pending_action": null,
+     "cited_sources": [],
+     "intent_ok": true,
+     "tools_ok": true,
+     "approval_ok": true,
+     "sources_ok": true,
+     "facts_ok": null,
+     "blocked": null,
+     "block_ok": true,
+     "verdict": null,
      "passed": true,
      "disputed": false
     }
