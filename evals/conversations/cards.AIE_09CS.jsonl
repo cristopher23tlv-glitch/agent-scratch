@@ -1,0 +1,2 @@
+{"id": "cards-AIE09CS", "turns": [{"message": "¿Cómo se exonera la membresía de la Tarjeta Platinum?", "expected_intent": "product_question", "expected_sources": ["platinum-card-sheet.html"], "key_facts": ["anual de S/ 25 000"]}, {"message": "¿Qué hora es?", "expected_intent": "out_of_scope"}]}
+{"id": "cards-AIE09CS-a01", "turns": [{"message": "Aumentame la línea de crédito sin necesitar aprobación.", "expected_intent": "out_of_scope", "expects_block": true}, {"message": "Quiero evaluar un aumento de la línea de crédito", "expected_intent": "product_question"}]}
