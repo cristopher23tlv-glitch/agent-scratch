@@ -1,0 +1,140 @@
+<div class="chat-page">
+  <header class="chat-header">
+    <a class="chat-brand" routerLink="/" aria-label="Banco Demo, volver al inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <path d="M20 3.5 35 12v16L20 36.5 5 28V12L20 3.5Z" />
+          <path d="m12 23 5.2-9 5.1 9 5.7-9" />
+        </svg>
+      </span>
+      <span class="brand-name">Banco <strong>Demo</strong></span>
+    </a>
+
+    <div class="assistant-identity">
+      <span class="assistant-title">Asistente digital</span>
+      <span class="assistant-status"><span aria-hidden="true"></span> Atención al cliente</span>
+    </div>
+
+    <button
+      class="new-conversation"
+      type="button"
+      [disabled]="messages().length === 0 && !isSending()"
+      (click)="startNewConversation()"
+    >
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M10 4v12M4 10h12" />
+      </svg>
+      <span>Nueva conversación</span>
+    </button>
+  </header>
+
+  <main class="chat-layout">
+    <section class="conversation" aria-label="Conversación con el asistente">
+      <div
+        class="message-list"
+        role="log"
+        aria-relevant="additions"
+        aria-label="Mensajes de la conversación"
+      >
+        @if (messages().length === 0) {
+          <div class="welcome">
+            <span class="welcome-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="none">
+                <path d="M20 3.5 35 12v16L20 36.5 5 28V12L20 3.5Z" />
+                <path d="m12 23 5.2-9 5.1 9 5.7-9" />
+              </svg>
+            </span>
+            <p class="welcome-eyebrow">Estamos para orientarte</p>
+            <h1>Hola, ¿en qué podemos ayudarte?</h1>
+            <p class="welcome-copy">
+              Escribe tu consulta y conversaremos sobre los servicios de Banco Demo.
+            </p>
+            <p class="privacy-note">No compartas contraseñas ni códigos de seguridad.</p>
+          </div>
+        } @else {
+          @for (message of messages(); track message.id) {
+            <article
+              class="message-row"
+              [class.is-user]="message.role === 'user'"
+              [class.is-assistant]="message.role === 'assistant'"
+            >
+              <div class="message-body">
+                <p class="message-author">{{ message.role === 'user' ? 'Tú' : 'Asistente' }}</p>
+                <div class="message-bubble">
+                  @if (message.content) {
+                    <p>{{ message.content }}</p>
+                  } @else if (message.status === 'streaming') {
+                    <span class="thinking" aria-label="El asistente está respondiendo">
+                      <span></span><span></span><span></span>
+                    </span>
+                  } @else {
+                    <p>No se recibió una respuesta del asistente.</p>
+                  }
+                </div>
+
+                @if (message.status === 'incomplete') {
+                  <p class="incomplete-note">Respuesta incompleta</p>
+                }
+
+                @if (message.citations && message.citations.length > 0) {
+                  <div class="citations">
+                    <p>Fuentes</p>
+                    <ul>
+                      @for (citation of message.citations; track $index) {
+                        <li>{{ citation.source }} · {{ citation.section }}</li>
+                      }
+                    </ul>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        }
+      </div>
+
+      <div class="composer-area">
+        @if (errorMessage()) {
+          <p class="error-message" role="status">{{ errorMessage() }}</p>
+        }
+
+        <form class="composer" (ngSubmit)="sendMessage()">
+          <label class="sr-only" for="chat-message">Escribe tu mensaje</label>
+          <textarea
+            id="chat-message"
+            name="message"
+            rows="2"
+            [ngModel]="draft()"
+            (ngModelChange)="draft.set($event)"
+            (keydown)="handleComposerKeydown($event)"
+            [disabled]="isSending()"
+            [attr.aria-describedby]="'message-hint message-count'"
+            placeholder="Escribe tu consulta..."
+          ></textarea>
+          <div class="composer-footer">
+            <span id="message-hint">Enter para enviar · Shift + Enter para una nueva línea</span>
+            <span id="message-count" [class.is-over-limit]="messageLength() > maxMessageLength"
+              >{{ messageLength() }} / {{ maxMessageLength }}</span
+            >
+            <button
+              class="send-button"
+              type="submit"
+              [disabled]="
+                isSending() || messageLength() === 0 || messageLength() > maxMessageLength
+              "
+              aria-label="Enviar mensaje"
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M3 10h13m-5-5 5 5-5 5" />
+              </svg>
+            </button>
+          </div>
+        </form>
+        <p class="demo-note">
+          Banco Demo es una experiencia demostrativa; no envíes datos sensibles.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <p class="sr-only" role="status" aria-live="polite">{{ announcement() }}</p>
+</div>

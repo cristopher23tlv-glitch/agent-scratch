@@ -1,0 +1,307 @@
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+<div class="site-shell">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#inicio" aria-label="Banco Demo, inicio" (click)="closeMenu()">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M20 3.5 35 12v16L20 36.5 5 28V12L20 3.5Z" />
+            <path d="m12 23 5.2-9 5.1 9 5.7-9" />
+          </svg>
+        </span>
+        <span class="brand-name">Banco <strong>Demo</strong></span>
+      </a>
+
+      <button
+        class="menu-toggle"
+        type="button"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-label]="menuOpen() ? 'Cerrar el menú' : 'Abrir el menú'"
+        aria-controls="primary-navigation"
+        (click)="toggleMenu()"
+      >
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav
+        id="primary-navigation"
+        class="primary-navigation"
+        [class.is-open]="menuOpen()"
+        aria-label="Navegación principal"
+      >
+        <a href="#soluciones" (click)="closeMenu()">Soluciones</a>
+        <a href="#acompanamiento" (click)="closeMenu()">Acompañamiento</a>
+        <a href="#nosotros" (click)="closeMenu()">Nosotros</a>
+        <a class="navigation-cta" routerLink="/chat" (click)="closeMenu()">
+          Asistente digital
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" />
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Banca para vivir mejor</p>
+          <h1 id="hero-title">Más claridad para cada <em>decisión financiera.</em></h1>
+          <p class="hero-description">
+            Información útil, atención cercana y herramientas para acompañarte en cada etapa.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#soluciones">
+              Explora nuestras soluciones
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" />
+              </svg>
+            </a>
+            <a class="button button-secondary" routerLink="/chat">Conoce el asistente</a>
+          </div>
+          <p class="demo-disclaimer">Banco Demo es una marca ficticia para fines demostrativos.</p>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="visual-orbit orbit-one"></div>
+          <div class="visual-orbit orbit-two"></div>
+          <div class="visual-sun"></div>
+          <div class="visual-card">
+            <div class="visual-card-top">
+              <span class="visual-kicker">Un paso a la vez</span>
+              <span class="visual-card-mark">BD</span>
+            </div>
+            <div class="visual-message">
+              <span class="message-dot"></span>
+              <span>Tu camino, a tu ritmo.</span>
+            </div>
+            <svg class="visual-line" viewBox="0 0 320 116" fill="none">
+              <path class="line-grid" d="M0 24.5h320M0 58.5h320M0 92.5h320" />
+              <path class="line-chart" d="m3 91 45-18 37 10 43-42 38 16 42-35 42 17 31-23 36 8" />
+              <circle cx="281" cy="16" r="5" />
+            </svg>
+            <div class="visual-card-footer">
+              <span>Claridad</span>
+              <span>Cercanía</span>
+              <span>Confianza</span>
+            </div>
+          </div>
+          <div class="visual-note note-top">
+            <span class="note-icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3v18M3 12h18M5.64 5.64l12.72 12.72m0-12.72L5.64 18.36" />
+              </svg>
+            </span>
+            <span>Decisiones con sentido</span>
+          </div>
+          <div class="visual-note note-bottom">
+            <span class="note-sparkle">✳</span>
+            <span>Aquí para acompañarte</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <span>Una experiencia financiera más humana</span>
+        <a href="#soluciones" aria-label="Desplazarse a soluciones">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 3v13m-5-5 5 5 5-5" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="principles" aria-label="Principios de Banco Demo">
+      <div class="principle">
+        <span class="principle-number">01</span>
+        <span>Información clara</span>
+      </div>
+      <div class="principle">
+        <span class="principle-number">02</span>
+        <span>Atención cercana</span>
+      </div>
+      <div class="principle">
+        <span class="principle-number">03</span>
+        <span>A tu propio ritmo</span>
+      </div>
+    </section>
+
+    <section class="solutions section-wrap" id="soluciones" aria-labelledby="solutions-title">
+      <div class="section-heading">
+        <p class="eyebrow"><span></span> Soluciones para tu día a día</p>
+        <div class="section-heading-row">
+          <h2 id="solutions-title">Lo que necesitas,<br /><em>más fácil de encontrar.</em></h2>
+          <p>
+            Explora información sobre nuestros servicios y encuentra orientación para tus
+            consultas cotidianas.
+          </p>
+        </div>
+      </div>
+
+      <div class="solution-grid">
+        <article class="solution-card card-dark">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="3.5" y="7" width="25" height="18" rx="3" />
+              <path d="M4 13h24M9 20h5" />
+            </svg>
+          </div>
+          <p class="card-index">01 / PRODUCTOS</p>
+          <h3>Tarjetas</h3>
+          <p>Conoce beneficios, condiciones y opciones disponibles para ti.</p>
+          <a href="#asistente" aria-label="Más información sobre tarjetas">
+            <span>Descubre más</span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="solution-card card-light">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M5 25V14m7 11V7m7 18V11m7 14V4" />
+              <path d="m4 10 8-5 7 4 8-6" />
+            </svg>
+          </div>
+          <p class="card-index">02 / PLANIFICACIÓN</p>
+          <h3>Tus finanzas</h3>
+          <p>Encuentra información para entender mejor tus decisiones financieras.</p>
+          <a href="#acompanamiento" aria-label="Más información sobre planificación">
+            <span>Explora recursos</span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" />
+            </svg>
+          </a>
+        </article>
+
+        <article class="solution-card card-accent">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M5 25V14a11 11 0 0 1 22 0v11" />
+              <path d="M5 19H3v4a4 4 0 0 0 4 4h2v-8H7a2 2 0 0 0-2 2Zm22 0h2v4a4 4 0 0 1-4 4h-2v-8h2a2 2 0 0 1 2 2Z" />
+              <path d="M16 27h3" />
+            </svg>
+          </div>
+          <p class="card-index">03 / ACOMPAÑAMIENTO</p>
+          <h3>Atención cercana</h3>
+          <p>Orientación para tus consultas y los servicios de Banco Demo.</p>
+          <a href="#asistente" aria-label="Conoce la atención digital">
+            <span>Estamos para orientarte</span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" />
+            </svg>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <section class="support-section" id="acompanamiento" aria-labelledby="support-title">
+      <div class="support-inner">
+        <div class="support-art" aria-hidden="true">
+          <div class="support-circle circle-large"></div>
+          <div class="support-circle circle-small"></div>
+          <div class="support-sun"></div>
+          <div class="support-monogram">b<span>.</span></div>
+          <span class="support-caption">Cerca en cada paso</span>
+        </div>
+        <div class="support-copy">
+          <p class="eyebrow eyebrow-light"><span></span> Acompañamiento</p>
+          <h2 id="support-title">Entender tus opciones<br />también es avanzar.</h2>
+          <p>
+            Una buena decisión comienza con información que puedas comprender. En Banco Demo,
+            queremos que encuentres respuestas claras y orientación cuando la necesites.
+          </p>
+          <a class="text-link" href="#asistente">
+            Descubre nuevas formas de atención
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-section section-wrap" id="nosotros" aria-labelledby="about-title">
+      <div class="about-label">
+        <p class="eyebrow"><span></span> Nuestra forma de hacer</p>
+      </div>
+      <div class="about-copy">
+        <h2 id="about-title">La confianza empieza por <em>escuchar.</em></h2>
+        <p>
+          Estamos construyendo una experiencia digital que pone las preguntas de las personas
+          en el centro: con lenguaje sencillo, orientación útil y espacio para seguir
+          conversando.
+        </p>
+      </div>
+      <div class="about-stamp" aria-hidden="true">
+        <span>Personas</span>
+        <span class="stamp-dot">✳</span>
+        <span>Primero</span>
+      </div>
+    </section>
+
+    <section class="assistant-section" id="asistente" aria-labelledby="assistant-title">
+      <div class="assistant-card">
+        <div class="assistant-copy">
+          <p class="eyebrow eyebrow-light"><span></span> Atención digital</p>
+          <h2 id="assistant-title">Una conversación<br />puede ser el comienzo.</h2>
+          <p>
+            Consulta al asistente de Banco Demo y recibe respuestas de forma conversacional.
+          </p>
+          <a class="button button-primary assistant-chat-link" routerLink="/chat">
+            Ir al chat
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" />
+            </svg>
+          </a>
+        </div>
+        <div class="assistant-art" aria-hidden="true">
+          <div class="assistant-orbit"></div>
+          <div class="assistant-bubble bubble-one">
+            <span class="bubble-dot"></span>
+            <span class="bubble-dot"></span>
+            <span class="bubble-dot"></span>
+          </div>
+          <div class="assistant-bubble bubble-two">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M20 4v32M4 20h32M8.7 8.7l22.6 22.6m0-22.6L8.7 31.3" />
+            </svg>
+          </div>
+          <div class="assistant-bubble bubble-three">
+            <span>Hola</span>
+            <span class="bubble-wave">✳</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <a class="brand brand-footer" href="#inicio" aria-label="Banco Demo, volver al inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M20 3.5 35 12v16L20 36.5 5 28V12L20 3.5Z" />
+            <path d="m12 23 5.2-9 5.1 9 5.7-9" />
+          </svg>
+        </span>
+        <span class="brand-name">Banco <strong>Demo</strong></span>
+      </a>
+      <p>Una experiencia financiera demostrativa, construida para aprender y conversar.</p>
+      <a class="back-to-top" href="#inicio">
+        Volver arriba
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M10 17V4m-5 5 5-5 5 5" />
+        </svg>
+      </a>
+    </div>
+    <div class="footer-bottom">
+      <span>Banco Demo es ficticio y no ofrece servicios financieros reales.</span>
+      <span>© 2026 Banco Demo · Proyecto demostrativo</span>
+    </div>
+  </footer>
+</div>

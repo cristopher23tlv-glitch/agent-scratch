@@ -1,0 +1,51 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --color-ink: #171923;
+  --color-muted: #667085;
+  --color-cyan: #36c5c5;
+  --color-blue: #8297d2;
+  --color-magenta: #d844b2;
+  --color-accent-gradient: linear-gradient(105deg, #36c5c5 0%, #8297d2 54%, #d844b2 100%);
+  --color-background: #f5f7fb;
+  --color-surface: #fff;
+  --color-surface-alt: #edf0f7;
+  --color-border: #d5dced;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  color: var(--color-ink);
+  background: var(--color-background);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+a {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #8653a9;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
